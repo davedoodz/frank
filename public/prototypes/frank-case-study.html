@@ -316,7 +316,9 @@ body[data-dt="300 · huge"] .div h1{font-size:300px}
 .core svg{grid-row:span 2;width:40px;height:40px;padding:9px;border-radius:10px;background:var(--vert);fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .core b{font-size:18px;font-weight:600;color:var(--ink);line-height:1.25}
 .core b i,.fb3 h3 i{font-style:normal;font-family:var(--mono);font-weight:400;color:var(--ink-3);margin-right:10px}
-.fb3 h3 i{font-size:20px}
+/* the number is set at the title size: Geist Mono figures and Geist capitals
+   share a height, so its top and bottom meet the title's */
+.fb3 h3 i{font-size:1em}
 .core span{font-size:16px;line-height:1.4;color:var(--ink-2)}
 
 /* "Instead of … I chose …" */
@@ -470,7 +472,8 @@ tr.hl td{background:var(--vert-pale)}
 /* a decision answering a test theme carries its number and icon */
 .st .pnum:has(.fbi){display:flex;align-items:center;gap:12px}
 .st .pnum .fbi{width:32px;height:32px;padding:7px;border-radius:8px;background:var(--vert);fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;margin:-7px 0}
-.st .pnum [data-fb]::before{content:attr(data-fb);font-family:var(--mono);color:var(--ink);margin-right:10px;letter-spacing:.04em}
+/* the feedback number is its own text block, so it can be edited */
+.st .pnum>.fbn{font-family:var(--mono);color:var(--ink);letter-spacing:.04em;margin-right:-2px}
 /* the problem's number, big and bold like a chapter mark; its name beside it */
 .pnum{display:flex;align-items:flex-end;gap:20px}
 /* The decision numbers are hidden, not deleted: saved text edits are matched
@@ -1534,7 +1537,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
 <div class="b">
   <div class="st">
     <div class="st-t">
-      <div class="pnum"><b>03</b><svg class="fbi" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg><span data-fb="01"><span class="k">Tracking the work</span>To-do list</span></div>
+      <div class="pnum"><b>03</b><svg class="fbi" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg><span class="fbn">01</span><span><span class="k">Tracking the work</span>To-do list</span></div>
       <h2>Twelve tasks, and nothing said which came first.</h2>
       <div class="rule"></div>
       <dl>
@@ -1557,7 +1560,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
 <div class="b">
   <div class="st">
     <div class="st-t">
-      <div class="pnum"><b>05</b><svg class="fbi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg><span data-fb="02"><span class="k">Seeing the drawing</span>Drawings</span></div>
+      <div class="pnum"><b>05</b><svg class="fbi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg><span class="fbn">02</span><span><span class="k">Seeing the drawing</span>Drawings</span></div>
       <h2>Seven drawings per floor. Most of the time you need one.</h2>
       <div class="rule"></div>
       <dl>
@@ -1582,7 +1585,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
 <div class="b">
   <div class="st">
     <div class="st-t">
-      <div class="pnum"><b>06</b><svg class="fbi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M16 14v4"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg><span data-fb="03"><span class="k">Counting the building</span>Totals</span></div>
+      <div class="pnum"><b>06</b><svg class="fbi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M16 14v4"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg><span class="fbn">03</span><span><span class="k">Counting the building</span>Totals</span></div>
       <h2>Benoît counts per façade, not per material.</h2>
       <div class="rule"></div>
       <dl>
