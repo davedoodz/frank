@@ -493,26 +493,29 @@ tr.hl td{background:var(--vert-pale)}
 .cards3.good{--c-fill:var(--vert-pale);--c-dot:var(--vert);--c-dot-ink:var(--vert-dark);--c-ink:var(--vert-dark);--c-tag:var(--vert)}
 
 /* Context: firm sizes, software use and BIM adoption, drawn in the brand green */
-.ctx{display:grid;grid-template-columns:400px 1fr 300px;gap:56px;margin-top:40px;flex:1;min-height:0;align-content:start;font-variant-numeric:tabular-nums}
+.ctx{display:grid;grid-template-columns:400px 1fr 300px;gap:56px;margin-top:40px;align-content:start;font-variant-numeric:tabular-nums}
 /* each chart's title and source sit under it; the DOM keeps them first. The
-   last caption of every column shares one bottom line */
+   three columns share one top and one bottom: the data starts on the same
+   line, the left and right charts stretch to the table's height, and the last
+   caption of every column sits on one bottom line. DialKit « captionGap »
+   sets the space above every title. */
 .ctx > div,.qc{display:flex;flex-direction:column}
-.ctx > div:not(:has(> .qc)) > .ch,.ctx > div > .qc{margin-top:auto;padding-top:20px}
-.ctx .ch{order:1;margin:20px 0 0;font-size:18px;line-height:1.3;font-weight:600;color:var(--ink)}
-.ctx > div > .qc{order:2}
-.qc .ch{margin-top:14px}
+.ctx > div:not(:has(> .qc)) > .ch,.ctx > div > .qc{margin-top:auto}
+.ctx .ch{order:1;margin:0;padding-top:var(--cap-gap,20px);font-size:18px;line-height:1.3;font-weight:600;color:var(--ink)}
+.ctx > div > .qc{order:2;margin-top:var(--cap-gap,20px)}
+.qc > div{order:0}
 .ctx .ch span{display:block;font-size:13.5px;font-weight:400;color:var(--ink-3);margin-top:3px}
-.ctx-top{display:flex;align-items:center;gap:22px;margin-bottom:26px}
+.ctx-top{display:flex;align-items:flex-start;gap:22px;margin-bottom:26px}
 .ctx-top .big{display:block;font-size:60px;line-height:1;font-weight:600;letter-spacing:-.04em}
 .ctx-top .big + span{display:block;font-size:16px;color:var(--ink-2);margin-top:6px}
 .ring{position:relative;width:96px;height:96px;flex:none;margin-left:auto}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:5}
 .ring .t{stroke:var(--fill-2)}.ring .v{stroke:var(--vert)}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;font-weight:600;letter-spacing:-.02em}
-.ctx-top p{margin:0;font-size:15px;line-height:1.35;color:var(--ink-2);width:96px}
-.hb{display:grid;grid-template-columns:auto 1fr;column-gap:16px;row-gap:9px;align-items:center;font-size:14.5px}
-.hb > span{color:var(--ink-2)}
-.hb > div{display:flex;align-items:center;gap:10px}
+.ctx-top p{margin:0;font-size:15px;line-height:1.35;color:var(--ink-2);width:96px;align-self:center}
+.hb{flex:1;display:grid;grid-template-columns:auto 1fr;align-content:space-between;align-items:center;font-size:14.5px}
+.hb > span{color:var(--ink-2);padding:5px 16px 5px 10px;margin-left:-10px}
+.hb > div{display:flex;align-items:center;gap:10px;padding:5px 10px 5px 0;margin-right:-10px}
 /* every bar sits in a light grey rounded track, its full 100 % */
 .hb i{flex:none;height:22px;width:72%;background:var(--fill-2);border-radius:4px;position:relative;overflow:hidden}
 .hb i::after{content:"";position:absolute;inset:0 auto 0 0;width:max(3px, calc(var(--v) * 1%));background:var(--vert);border-radius:4px}
@@ -525,17 +528,33 @@ tr.hl td{background:var(--vert-pale)}
 /* each program's own icon, left of its name */
 .sw .swl{display:flex;align-items:center;gap:10px}
 .sw .swl img{width:26px;height:26px;object-fit:contain;flex:none}
-.sw td{padding:11px 12px 11px 0;border-top:1px solid var(--line);vertical-align:middle}
+.sw td{padding:11px 10px 11px 10px;border-top:1px solid var(--line);vertical-align:middle}
+.sw thead th:not(:first-child){padding-left:10px}
+/* the table's first line starts with the other two charts; its header gives
+   the focus band room above the text */
+.ctx .sw{margin-top:-8px;flex:1}
+.sw thead th{padding-top:8px}
 .sw td b{display:block;font-weight:600;margin-bottom:6px}
 .sw td i{display:block;height:6px;border-radius:3px;background:var(--fill-2);position:relative;overflow:hidden}
 .sw td i::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--v) * 1%);background:var(--vert)}
-.vb{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;height:190px}
-.vb > div{display:flex;flex-direction:column;height:100%}
+.vb{flex:1;min-height:150px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:-8px}
+.vb > div{display:flex;flex-direction:column;height:100%;padding:8px 8px 0}
 .vb b{font-size:17px;font-weight:600;text-align:center;margin-bottom:6px}
 .vb i{display:block;flex:1;background:var(--fill-2);border-radius:6px;position:relative;overflow:hidden}
 .vb i::after{content:"";position:absolute;inset:auto 0 0 0;height:calc(var(--v) * 1%);background:var(--vert);border-radius:6px}
-.vb-l{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:8px;font-size:13.5px;line-height:1.3;color:var(--ink-2);text-align:center}
-.qc{margin-top:34px}
+.vb-l{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;font-size:13.5px;line-height:1.3;color:var(--ink-2);text-align:center}
+.vb-l span{padding:8px 0}
+.qc{margin-top:var(--cap-gap,20px)}
+/* the focus group, 1 to 4 employees (1 to 9 where the survey groups them):
+   a pale green band behind its row or column, its labels in full ink */
+.hb > span:first-child,.hb > span:first-child + div,.sw tr > :nth-child(2),.vb > div:first-child,.vb-l > span:first-child{background:var(--vert-pale)}
+.hb > span:first-child{border-radius:8px 0 0 8px;color:var(--ink);font-weight:600}
+.hb > span:first-child + div{border-radius:0 8px 8px 0}
+.sw thead tr > :nth-child(2){border-radius:8px 8px 0 0}
+.sw tbody tr:last-child > :nth-child(2){border-radius:0 0 8px 8px}
+.sw tr > :nth-child(2),.sw tr > :nth-child(2) small{color:var(--ink)}
+.vb > div:first-child{border-radius:8px 8px 0 0}
+.vb-l > span:first-child{border-radius:0 0 8px 8px;color:var(--ink);font-weight:600}
 .qc > div{display:flex;align-items:center;gap:16px}
 .qc i{flex:1;height:14px;border-radius:7px;background:var(--fill-2);position:relative;overflow:hidden}
 .qc i::after{content:"";position:absolute;inset:0 auto 0 0;width:60%;background:var(--vert)}
@@ -2530,6 +2549,8 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
     cardX: [0, -400, 400, 1],
     cardY: [0, -300, 300, 1],
     cardWidth: [300, 200, 480, 1],
+    /* context slide: space above each chart title, in px */
+    captionGap: [20, 0, 120, 1],
     /* slide 2: the book leafs through the portfolio, cover, 29 spreads, back cover; steps a second, 0 = cover only */
     bookSpeed: [3, 0, 15, 0.5],
     resetOrder: { type: "action", label: "Reset slide order" },
@@ -2870,7 +2891,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   /* Per-slide dials: each slide keeps its own value, kept in the frames store
      as `<slide>@slide`, and set on the slide itself as the CSS variable. A
      slide without its own value uses the default. */
-  const PER = { saidGap: [50, "--said-gap"], screenY: [0, "--scr-y"], cardGap: [230, "--card-gap"], cardX: [0, "--card-x"], cardY: [0, "--card-y"], cardWidth: [300, "--card-w"], statWord: [56, "--num-word"] };
+  const PER = { saidGap: [50, "--said-gap"], screenY: [0, "--scr-y"], cardGap: [230, "--card-gap"], cardX: [0, "--card-x"], cardY: [0, "--card-y"], cardWidth: [300, "--card-w"], captionGap: [20, "--cap-gap"], statWord: [56, "--num-word"] };
   const applySlide = (s) => {
     const f = frames[`${s.dataset.edk}@slide`] || {};
     for (const [k, [, css]] of Object.entries(PER)) {
