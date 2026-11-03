@@ -381,7 +381,9 @@ td .who{font-family:var(--pixel);font-size:12px;letter-spacing:.09em;color:var(-
 .fb3{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:44px}
 .fb3 .ic,.b>.tag{width:56px;height:56px;padding:13px;border-radius:14px;background:var(--vert);fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* on a prototype 3 screen, the feedback theme it answers: tracking, drawings, totals */
-.b>.tag{position:absolute;top:96px;right:120px}
+/* the feature tile sits above the kicker, on its left edge. It rises into the
+   empty top margin, so the kicker, headline and fit stay where they were */
+.b>.tag{flex:none;align-self:flex-start;margin:-74px 0 18px}
 /* a full screenshot keeps one frame size on every slide, pinned with its
    notes to the bottom: a one-line headline leaves air above, never a
    stretched, cropped screen */
@@ -3020,8 +3022,9 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
      down by that much and its width narrowed by the same share, so it keeps
      its layout, only smaller, anchored where it was (the cover stays
      centred). Overlays placed with position:absolute are not counted; neither
-     are the tracker, the footer and the author line. */
-  const FIXED = ".trk,.foot,.me,.sign";
+     are the tracker, the footer, the author line and the feature tile, which
+     rises into the top margin above the kicker on purpose. */
+  const FIXED = ".trk,.foot,.me,.sign,.tag";
   const extent = (b) => {
     const r = b.getBoundingClientRect(), k = r.width / 1600;
     // measured as laid out: a moved or resized picture does not refit the slide
