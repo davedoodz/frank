@@ -480,11 +480,15 @@ tr.hl td{background:var(--vert-pale)}
    share one structure and reserve two lines for the title, so paging from
    the problems to the solutions keeps every card, icon and line in place. */
 .duo .b > h2{min-height:2lh}
-/* DialKit « cardGap / cardX / cardY / cardWidth », per slide */
-.cards3{display:flex;gap:var(--card-gap,230px);margin-top:44px;flex:1;min-height:0;translate:var(--card-x,0px) var(--card-y,0px)}
-.cards3 > div{width:var(--card-w,300px);display:flex;flex-direction:column;padding:24px 26px 22px;border-radius:18px;background:var(--c-fill)}
+/* DialKit « cardGap / cardY / cardWidth », per slide. The row is always
+   centred on the page, so there is no Card X */
+.cards3{display:flex;justify-content:center;gap:var(--card-gap,94px);margin-top:44px;min-height:0;translate:0 var(--card-y,41px)}
+/* one height on both slides, so paging from problem to solution keeps every card in place */
+.cards3 > div{width:var(--card-w,335px);min-height:390px;flex:none;display:flex;flex-direction:column;padding:24px 26px 22px;border-radius:18px;background:var(--c-fill)}
 .cards3 .no{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:var(--c-dot);color:var(--c-dot-ink);font:600 21px/1 var(--sans)}
 .cards3 > div > *{flex:none}
+/* no tag under the cards; kept in the markup so saved text edits keep their numbers */
+.cards3 .tag{display:none}
 .cards3 svg{width:76px;height:76px;margin:4px auto 18px;stroke:var(--c-ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
 .cards3 h3{font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-.02em;margin:0 0 12px;color:var(--ink)}
 .cards3 p{font-size:18px;line-height:1.45;color:var(--ink-2);margin:0 0 16px}
@@ -517,7 +521,7 @@ tr.hl td{background:var(--vert-pale)}
 .hb > span{color:var(--ink-2);padding:5px 16px 5px 10px;margin-left:-10px}
 .hb > div{display:flex;align-items:center;gap:10px;padding:5px 10px 5px 0;margin-right:-10px}
 /* every bar sits in a light grey rounded track, its full 100 % */
-.hb i{flex:none;height:22px;width:72%;background:var(--fill-2);border-radius:4px;position:relative;overflow:hidden}
+.hb i{flex:none;height:22px;width:calc(100% - 112px);background:var(--fill-2);border-radius:4px;position:relative;overflow:hidden}
 .hb i::after{content:"";position:absolute;inset:0 auto 0 0;width:max(3px, calc(var(--v) * 1%));background:var(--vert);border-radius:4px}
 .hb b{font-weight:600}.hb em{font-style:normal;color:var(--ink-3)}
 .sw{width:100%;border-collapse:collapse;font-size:14.5px}
@@ -555,6 +559,8 @@ tr.hl td{background:var(--vert-pale)}
 .sw tr > :nth-child(2),.sw tr > :nth-child(2) small{color:var(--ink)}
 .vb > div:first-child{border-radius:8px 8px 0 0}
 .vb-l > span:first-child{border-radius:0 0 8px 8px;color:var(--ink);font-weight:600}
+/* inside the band the empty track turns white, so it reads against the pale green */
+:is(.hb > span:first-child + div,.sw tr > :nth-child(2),.vb > div:first-child) i{background:#fff}
 .qc > div{display:flex;align-items:center;gap:16px}
 .qc i{flex:1;height:14px;border-radius:7px;background:var(--fill-2);position:relative;overflow:hidden}
 .qc i::after{content:"";position:absolute;inset:0 auto 0 0;width:60%;background:var(--vert)}
@@ -2544,11 +2550,10 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
     statWord: [56, 24, 120, 1],
     /* prototype 3 screens: moves each full screenshot and its three notes, in px; + is down */
     screenY: [0, -300, 300, 1],
-    /* problem and solution slides: space between the three cards, in px */
-    cardGap: [230, 0, 400, 1],
-    cardX: [0, -400, 400, 1],
-    cardY: [0, -300, 300, 1],
-    cardWidth: [300, 200, 480, 1],
+    /* problem and solution slides: the three cards, always centred on the page: gap, vertical offset, width in px */
+    cardGap: [94, 0, 400, 1],
+    cardY: [41, -300, 300, 1],
+    cardWidth: [335, 200, 480, 1],
     /* context slide: space above each chart title, in px */
     captionGap: [20, 0, 120, 1],
     /* slide 2: the book leafs through the portfolio, cover, 29 spreads, back cover; steps a second, 0 = cover only */
@@ -2891,7 +2896,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   /* Per-slide dials: each slide keeps its own value, kept in the frames store
      as `<slide>@slide`, and set on the slide itself as the CSS variable. A
      slide without its own value uses the default. */
-  const PER = { saidGap: [50, "--said-gap"], screenY: [0, "--scr-y"], cardGap: [230, "--card-gap"], cardX: [0, "--card-x"], cardY: [0, "--card-y"], cardWidth: [300, "--card-w"], captionGap: [20, "--cap-gap"], statWord: [56, "--num-word"] };
+  const PER = { saidGap: [50, "--said-gap"], screenY: [0, "--scr-y"], cardGap: [94, "--card-gap"], cardY: [41, "--card-y"], cardWidth: [335, "--card-w"], captionGap: [20, "--cap-gap"], statWord: [56, "--num-word"] };
   const applySlide = (s) => {
     const f = frames[`${s.dataset.edk}@slide`] || {};
     for (const [k, [, css]] of Object.entries(PER)) {
