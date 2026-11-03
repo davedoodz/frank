@@ -2,11 +2,15 @@
 """Deploy the Frank case-study deck to https://frank-case-study.vercel.app.
 
 The deck's wording, slide order, deleted slides, section names and DialKit
-settings live in the browser's localStorage, not in the HTML. This script:
+settings live in the browser's localStorage, not in the HTML. On the local dev
+server the deck also saves them, on every change, to
+public/prototypes/assets/frank/deck-state.json (app/api/deck-state). This
+script:
 
-1. reads that state from Chrome's on-disk localStorage for the origin the deck
-   is edited on (default http://localhost:3101), read-only, without opening
-   Chrome, and saves it to public/prototypes/assets/frank/deck-state.json;
+1. reads that file; with --from-chrome it first rebuilds it from Chrome's
+   on-disk localStorage for the origin the deck is edited on (default
+   http://localhost:3101), read-only, without opening Chrome. Chrome writes
+   that store late, so it can miss the last edits: the file is the default;
 2. builds a static copy of public/prototypes and public/explorations in a
    temporary folder;
 3. in that copy only, seeds the saved state into localStorage before the deck
@@ -14,8 +18,8 @@ settings live in the browser's localStorage, not in the HTML. This script:
    panel, no edit mode); other pages that load DialKit get their panel hidden;
 4. deploys the folder to the Vercel project `frank-case-study` (production).
 
-Usage: python3 scripts/deploy-frank-deck.py [--origin http://localhost:3101]
-       [--no-chrome] [--no-deploy]
+Usage: python3 scripts/deploy-frank-deck.py [--from-chrome] [--origin http://localhost:3101]
+       [--no-deploy]
 """
 import argparse, glob, json, os, pathlib, shutil, struct, subprocess, tempfile
 
@@ -24,7 +28,7 @@ PUBLIC = ROOT / "public"
 STATE = PUBLIC / "prototypes/assets/frank/deck-state.json"
 CHROME_LS = pathlib.Path.home() / "Library/Application Support/Google/Chrome/Default/Local Storage/leveldb"
 KEYS = ["frank-deck-edits-v2", "frank-deck-order-v2", "frank-deck-order-v1",
-        "frank-deck-sections-v1", "frank-deck-deleted-v1", "dialkit:frank-deck-r1"]
+        "frank-deck-sections-v1", "frank-deck-deleted-v1", "dialkit:frank-deck-r1", "frank-deck-frames-v1"]
 
 
 # ---------------------------------------------------------------- Chrome's leveldb, read-only
@@ -131,7 +135,7 @@ window.DialKit = {
       if (v && typeof v === "object" && !Array.isArray(v) && v.type === "action") continue;
       values[k] = k in saved ? saved[k] : Array.isArray(v) ? v[0] : v && typeof v === "object" ? v.default : v;
     }
-    values.editText = false; values.gridView = false;
+    values.editText = false; values.gridView = false; values.editImages = false;
     return { values, subscribe(fn) { fn(values); return () => {}; }, setValue() {}, getValue: (k) => values[k] };
   },
   createDialRoot() {},
@@ -166,10 +170,10 @@ def build(state, out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--origin", default="http://localhost:3101")
-    ap.add_argument("--no-chrome", action="store_true", help="deploy the committed deck-state.json as is")
+    ap.add_argument("--from-chrome", action="store_true", help="rebuild deck-state.json from Chrome's localStorage first")
     ap.add_argument("--no-deploy", action="store_true", help="build only; print the folder")
     a = ap.parse_args()
-    if not a.no_chrome:
+    if a.from_chrome:
         state = chrome_state(a.origin)
         missing = [k for k in KEYS if k not in state]
         print("read from Chrome:", ", ".join(f"{k} ({len(v)})" for k, v in state.items()), "| missing:", missing or "none")

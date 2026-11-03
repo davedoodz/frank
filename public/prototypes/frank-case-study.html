@@ -15,6 +15,8 @@
   --ink:#111111; --ink-2:#5a5a5a; --ink-3:#8f8f8f;
   --line:#e6e6e4; --fill:#f6f6f6; --fill-2:#ededed;
   --vert:#c3e05a; --vert-pale:#eef3dc; --vert-dark:#2f3a05; --red:#b3261e;
+  /* problem, realization, decision: a light tint for the box, a dark shade for its text */
+  --pb-fill:#fbeceb; --pb-ink:#8f1d17; --rz-fill:#fdf4d6; --rz-ink:#6e5200; --won-fill:#edf5e6; --won-ink:#2d6110;
   --sans:"Geist",sans-serif; --mono:"Geist Mono",monospace;
   --pixel:"Geist Pixel Square","Geist Mono",monospace;
   --k:1;
@@ -33,7 +35,18 @@ img{display:block;-webkit-user-drag:none}
 /* Every slide is drawn on a 1600 × 1000 board and scaled to the window, like a
    presentation file: the layout never reflows, it only grows or shrinks. */
 .b{width:1600px;height:1000px;transform:scale(var(--k));transform-origin:center;
-  position:absolute;left:50%;top:50%;margin:-500px 0 0 -800px;padding:96px 120px 120px;display:flex;flex-direction:column}
+  position:absolute;left:50%;top:50%;margin:-500px 0 0 -800px;padding:var(--gap-t, 96px) 120px var(--gap-b, 120px);display:flex;flex-direction:column}
+/* DialKit « alignGrid »: the content's alignment grid, drawn over every slide.
+   Twelve columns with the deck's 56px gutter, so the halves, thirds and
+   quarters of .cols land on its lines; the gutter follows the content
+   scale. The outline is the content box, inside the top and bottom gaps. */
+body.aligning .b::after{content:"";position:absolute;z-index:3;pointer-events:none;
+  top:var(--gap-t, 96px);bottom:var(--gap-b, 120px);left:120px;right:120px;
+  --gut:calc(56px * var(--gz, 1));--col:calc((100% - 11 * var(--gut)) / 12);
+  outline:1px solid rgba(255,60,120,.55);
+  background:repeating-linear-gradient(90deg,rgba(255,60,120,.10) 0 var(--col),transparent var(--col) calc(var(--col) + var(--gut)))}
+body.aligning .b{--gz:var(--cz, 1)}
+body.aligning .s.div .b{--gz:var(--dz, 1)}
 
 /* type */
 .k{font-family:var(--pixel);font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
@@ -55,6 +68,13 @@ p b,.lede b{color:var(--ink);font-weight:600}
 .c3{grid-template-columns:repeat(3,1fr)}
 .c4{grid-template-columns:repeat(4,1fr)}
 .c5-7{grid-template-columns:5fr 7fr}
+/* Pictures side by side: wherever a row's columns are a picture and then a
+   caption, every picture shares the first row's height and every caption
+   starts on the second row, however long the captions are. A column's own
+   gap stays the space between its picture and its caption. */
+.cols:has(> div > .shot:first-child + :last-child){grid-template-rows:minmax(0,1fr) auto;row-gap:22px}
+.cols:has(> div > .shot:first-child + :last-child) > div{display:grid;grid-row:span 2;grid-template-rows:subgrid;min-height:0}
+.cols:has(> div > .shot:first-child + :last-child) > div > .shot{min-height:0}
 .c7-5{grid-template-columns:7fr 5fr}
 .item h3{margin-bottom:10px}
 .item .n{font-family:var(--pixel);font-size:13px;letter-spacing:.09em;color:var(--ink-3);display:block;margin-bottom:14px}
@@ -126,13 +146,30 @@ a.shot:hover{box-shadow:0 0 0 2px var(--ink)}
 .s.div{background:var(--ink)}
 .div .b{justify-content:center}
 .div .big{font-family:var(--pixel);font-size:22px;letter-spacing:.09em;color:#8f8f8f}
-.div h1{margin-top:20px;font-size:240px;font-weight:700;letter-spacing:-.055em;line-height:.9;color:var(--vert)}
+.div h1{margin-top:20px;font-size:240px;font-weight:700;letter-spacing:var(--div-ls, -.055em);line-height:.9;color:var(--vert)}
 /* DialKit « dividerTitle »: the big title size on section dividers */
 body[data-dt="120 · extra small"] .div h1{font-size:120px}
 body[data-dt="160 · small"] .div h1{font-size:160px}
 body[data-dt="200 · medium"] .div h1{font-size:200px}
 body[data-dt="240 · large"] .div h1{font-size:240px}
 body[data-dt="300 · huge"] .div h1{font-size:300px}
+/* DialKit « contentScale » and « coverScale »: the slide's content grows or
+   shrinks inside the board. The section tracker on top and the footer, the
+   author line and the logo at the bottom keep their size and place. zoom,
+   not transform, so the layout around each block makes room for it.
+   --fit is each slide's own, set by fitSlides(): below 1 when the content
+   would cross the grid's edges at the chosen scale and gaps. */
+.b > :not(.trk,.foot,.me,.sign){zoom:calc(var(--cz, 1) * var(--fit, 1))}
+.s.div .b > :not(.trk,.foot,.me,.sign){zoom:calc(var(--dz, 1) * var(--fit, 1))}
+/* Every content slide's header (eyebrow, title, green rule) keeps one size and
+   one place, so paging through the deck the headers sit at the same level: it
+   follows the content scale but never the per-slide fit, and keeps the full
+   width when a fitted slide's sides are narrowed (--cut). A header set in the
+   first column undoes the column's fit instead. */
+.s:not(.div):not(.title) .b > :is(p.k, h2, .rule){zoom:var(--cz, 1);margin-right:calc(-1 * var(--cut, 0px) / var(--cz, 1))}
+.s:not(.div):not(.title) .b > .cols > div > :is(p.k, h2, .rule){zoom:calc(1 / var(--fit, 1))}
+.s:not(.div):not(.title) :is(.b, .b > .cols > div) > p.k{margin-top:0;line-height:1.55}
+.s:not(.div):not(.title) :is(.b, .b > .cols > div) > p.k + h2{margin-top:14px}
 
 .div .lede{margin-top:48px;color:#cfcfcf}
 .title .pdf{margin-top:48px;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:500 16px/1 var(--sans);cursor:pointer}
@@ -150,6 +187,7 @@ body[data-dt="300 · huge"] .div h1{font-size:300px}
   .s:last-child{break-after:auto}
   .b{left:0;top:0;margin:0;transform:none}
   .jump,.pdf,#edCut,#grid,[class*="dialkit"]{display:none!important}
+  .b::after{display:none!important}
 }
 /* the byline stays in the markup (saved edits count it) but the cover no
    longer shows it: the name sits bottom left with the email */
@@ -218,10 +256,17 @@ body[data-dt="300 · huge"] .div h1{font-size:300px}
 .ag div{padding-top:20px}
 .ag .n{font-family:var(--pixel);font-size:14px;color:var(--ink-3);letter-spacing:.09em}
 .ag h3{font-size:30px;margin:10px 0 12px}
+/* both overview rows are cards on one grid; every title is the same size */
+.cols.c4:has(> .item.ov){gap:28px}
+.item.ov,.ag.ag-ic > div{background:var(--fill-2);border-radius:18px;padding:26px 26px 28px}
+.item.ov h3{font-size:30px;margin:10px 0 12px}
+.item.ov .n,.ag-ic .n{margin:0}
 
 /* big numbers */
 .nums{display:grid;gap:40px;margin-top:64px}
-.nums b{display:block;font-size:84px;font-weight:600;letter-spacing:-.045em;line-height:1;color:var(--ink)}
+.nums b{display:block;font-size:var(--num-word,56px);font-weight:600;letter-spacing:-.045em;line-height:1;color:var(--ink)}
+/* DialKit « statWord »: the number keeps its size; the word under it follows the dial */
+.nums b::first-line{font-size:84px}
 .nums span{display:block;font-size:18px;color:var(--ink-2);margin-top:14px;line-height:1.45}
 /* a stat's icon: the deck's green tile, above the number */
 .nums .nic{display:block;width:44px;height:44px;padding:10px;margin-bottom:18px;border-radius:11px;background:var(--vert);fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -240,6 +285,10 @@ body[data-dt="300 · huge"] .div h1{font-size:300px}
 .q{border-left:4px solid var(--vert);padding:4px 0 4px 26px}
 .q blockquote{font-size:28px;line-height:1.35;letter-spacing:-.015em;color:var(--ink);font-weight:500;text-wrap:pretty}
 .q cite{display:block;font-style:normal;margin-top:14px;font-size:16px;color:var(--ink-3)}
+/* a label above the quote: later in the markup so saved text edits keep their
+   numbers, drawn first, and outside the green bar */
+.q:has(> .qk){display:flex;flex-direction:column;padding-top:0}
+.q > .qk{order:-1;margin:0 0 0 -30px;padding:0 0 18px;background:#fff}
 /* the three core notes from a test: an icon, the theme, what was asked */
 .core{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:16px}
 .core li{display:grid;grid-template-columns:40px 1fr;column-gap:14px;align-items:start}
@@ -316,6 +365,9 @@ td .who{font-family:var(--pixel);font-size:12px;letter-spacing:.09em;color:var(-
    notes to the bottom: a one-line headline leaves air above, never a
    stretched, cropped screen */
 .b:has(>.shot.full) .full{flex:none;height:445px;margin-top:auto}
+/* DialKit « screenY »: the screen and its notes move up (−) or down (+) together;
+   the slide fit ignores the move, so nothing else on the slide shifts */
+.b:has(>.shot.full) :is(.full,.full+.notes){translate:0 var(--scr-y,0px)}
 .fb3 h3{font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:20px}
 .fb3 .sum{font-size:17px;line-height:1.4;color:var(--ink-2);margin-top:6px}
 .fb3 .note{margin-top:12px;padding:14px 16px;border-radius:10px;background:var(--fill);display:grid;grid-template-columns:20px 1fr;column-gap:12px}
@@ -346,7 +398,10 @@ tr.hl td{background:var(--vert-pale)}
 .wk div.v::before{background:var(--vert);border-color:var(--vert)}
 .wk .d{font-family:var(--pixel);font-size:13px;letter-spacing:.09em;color:var(--ink-3);text-transform:uppercase}
 .wk h3{font-size:20px;margin:10px 0 8px}
-.wk p{font-size:16px}
+.wk p{font-size:16px;clear:left}
+/* each day's icon, left of its title */
+.wk .d{display:block}
+.wk .tli{float:left;width:20px;height:20px;margin:11px 8px 0 0;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* one photo per day, on its own row so every picture sits on the same line
    whatever the length of the text above it */
 .wkp{display:grid;grid-template-columns:repeat(8,1fr);margin-top:32px}
@@ -401,6 +456,8 @@ tr.hl td{background:var(--vert-pale)}
 .pnum>span{display:flex;flex-direction:column;gap:6px;font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.1;color:var(--ink)}
 .st .rule{margin-top:20px}
 .st dl{margin-top:22px;display:flex;flex-direction:column;gap:8px}
+/* Said Gap dial: the space between the quote and the three boxes */
+.st dl > .said + *{margin-top:calc(var(--said-gap, 50px) - 8px)}
 .st dl>div{display:grid;grid-template-columns:132px 1fr;gap:12px;padding:11px 16px;border-radius:10px;background:var(--fill)}
 .st dt{padding-top:3px;display:flex;align-items:flex-start;gap:8px}
 .st dt .sti{width:16px;height:16px;flex:none;margin-top:-1px;fill:none;stroke:var(--ink-3);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -409,9 +466,80 @@ tr.hl td{background:var(--vert-pale)}
 .st .said dd cite{display:block;font-style:normal;font-size:14px;color:var(--ink-3);margin-top:6px}
 /* the quote stays a quote; problem, realization and decision are the three boxes */
 .st dl .said{background:none;padding:0 0 6px;border-radius:0}
-.st dl .won dt{color:var(--vert-dark)}
-.st dl .won dt .sti{stroke:var(--vert-dark)}
-.st dl .won dd{color:var(--ink)}
+/* problem red, realization blue, decision green: the tint fills the box, the
+   dark shade sets the icon, the label and the sentence */
+.st dl .pb{background:var(--pb-fill)}
+.st dl .rz{background:var(--rz-fill)}
+.st dl .won{background:var(--won-fill)}
+.st dl .pb dt,.st dl .pb dd{color:var(--pb-ink)}
+.st dl .rz dt,.st dl .rz dd{color:var(--rz-ink)}
+.st dl .won dt,.st dl .won dd{color:var(--won-ink)}
+.st dl .pb .sti,.st dl .rz .sti,.st dl .won .sti{stroke:currentColor}
+
+/* Problem and solution: three tall cards, left, centre and right. Both slides
+   share one structure and reserve two lines for the title, so paging from
+   the problems to the solutions keeps every card, icon and line in place. */
+.duo .b > h2{min-height:2lh}
+/* DialKit « cardGap / cardX / cardY / cardWidth », per slide */
+.cards3{display:flex;gap:var(--card-gap,230px);margin-top:44px;flex:1;min-height:0;translate:var(--card-x,0px) var(--card-y,0px)}
+.cards3 > div{width:var(--card-w,300px);display:flex;flex-direction:column;padding:24px 26px 22px;border-radius:18px;background:var(--c-fill)}
+.cards3 .no{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:var(--c-dot);color:var(--c-dot-ink);font:600 21px/1 var(--sans)}
+.cards3 > div > *{flex:none}
+.cards3 svg{width:76px;height:76px;margin:4px auto 18px;stroke:var(--c-ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+.cards3 h3{font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-.02em;margin:0 0 12px;color:var(--ink)}
+.cards3 p{font-size:18px;line-height:1.45;color:var(--ink-2);margin:0 0 16px}
+.cards3 .tag{margin-top:auto;padding:13px 0;border-radius:12px;background:var(--c-tag);color:var(--c-ink);font:500 17px/1 var(--sans);text-align:center}
+.cards3.bad{--c-fill:var(--pb-fill);--c-dot:var(--red);--c-dot-ink:#fff;--c-ink:var(--pb-ink);--c-tag:#f4d2ce}
+.cards3.good{--c-fill:var(--vert-pale);--c-dot:var(--vert);--c-dot-ink:var(--vert-dark);--c-ink:var(--vert-dark);--c-tag:var(--vert)}
+
+/* Context: firm sizes, software use and BIM adoption, drawn in the brand green */
+.ctx{display:grid;grid-template-columns:400px 1fr 300px;gap:56px;margin-top:40px;flex:1;min-height:0;align-content:start;font-variant-numeric:tabular-nums}
+/* each chart's title and source sit under it; the DOM keeps them first. The
+   last caption of every column shares one bottom line */
+.ctx > div,.qc{display:flex;flex-direction:column}
+.ctx > div:not(:has(> .qc)) > .ch,.ctx > div > .qc{margin-top:auto;padding-top:20px}
+.ctx .ch{order:1;margin:20px 0 0;font-size:18px;line-height:1.3;font-weight:600;color:var(--ink)}
+.ctx > div > .qc{order:2}
+.qc .ch{margin-top:14px}
+.ctx .ch span{display:block;font-size:13.5px;font-weight:400;color:var(--ink-3);margin-top:3px}
+.ctx-top{display:flex;align-items:center;gap:22px;margin-bottom:26px}
+.ctx-top .big{display:block;font-size:60px;line-height:1;font-weight:600;letter-spacing:-.04em}
+.ctx-top .big + span{display:block;font-size:16px;color:var(--ink-2);margin-top:6px}
+.ring{position:relative;width:96px;height:96px;flex:none;margin-left:auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:5}
+.ring .t{stroke:var(--fill-2)}.ring .v{stroke:var(--vert)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;font-weight:600;letter-spacing:-.02em}
+.ctx-top p{margin:0;font-size:15px;line-height:1.35;color:var(--ink-2);width:96px}
+.hb{display:grid;grid-template-columns:auto 1fr;column-gap:16px;row-gap:9px;align-items:center;font-size:14.5px}
+.hb > span{color:var(--ink-2)}
+.hb > div{display:flex;align-items:center;gap:10px}
+/* every bar sits in a light grey rounded track, its full 100 % */
+.hb i{flex:none;height:22px;width:72%;background:var(--fill-2);border-radius:4px;position:relative;overflow:hidden}
+.hb i::after{content:"";position:absolute;inset:0 auto 0 0;width:max(3px, calc(var(--v) * 1%));background:var(--vert);border-radius:4px}
+.hb b{font-weight:600}.hb em{font-style:normal;color:var(--ink-3)}
+.sw{width:100%;border-collapse:collapse;font-size:14.5px}
+.sw th{font-weight:600;text-align:left;padding:0 10px 10px 0}
+.sw thead th{font-size:15px;color:var(--ink)}
+.sw th small{display:block;font-size:12.5px;font-weight:400;color:var(--ink-3)}
+.sw tbody th{padding:11px 10px 11px 0;white-space:nowrap;border-top:1px solid var(--line)}
+/* each program's own icon, left of its name */
+.sw .swl{display:flex;align-items:center;gap:10px}
+.sw .swl img{width:26px;height:26px;object-fit:contain;flex:none}
+.sw td{padding:11px 12px 11px 0;border-top:1px solid var(--line);vertical-align:middle}
+.sw td b{display:block;font-weight:600;margin-bottom:6px}
+.sw td i{display:block;height:6px;border-radius:3px;background:var(--fill-2);position:relative;overflow:hidden}
+.sw td i::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--v) * 1%);background:var(--vert)}
+.vb{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;height:190px}
+.vb > div{display:flex;flex-direction:column;height:100%}
+.vb b{font-size:17px;font-weight:600;text-align:center;margin-bottom:6px}
+.vb i{display:block;flex:1;background:var(--fill-2);border-radius:6px;position:relative;overflow:hidden}
+.vb i::after{content:"";position:absolute;inset:auto 0 0 0;height:calc(var(--v) * 1%);background:var(--vert);border-radius:6px}
+.vb-l{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:8px;font-size:13.5px;line-height:1.3;color:var(--ink-2);text-align:center}
+.qc{margin-top:34px}
+.qc > div{display:flex;align-items:center;gap:16px}
+.qc i{flex:1;height:14px;border-radius:7px;background:var(--fill-2);position:relative;overflow:hidden}
+.qc i::after{content:"";position:absolute;inset:0 auto 0 0;width:60%;background:var(--vert)}
+.qc b{font-size:34px;font-weight:600;letter-spacing:-.03em}
 .pics{display:flex;flex-direction:column;gap:22px;min-height:0}
 .pic{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}
 .pic>a{flex:1;min-height:0;display:block;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
@@ -542,10 +670,21 @@ a.dep:hover{box-shadow:0 0 0 2px var(--vert)}
 .links a .mono{font-size:15px;color:var(--ink-3)}
 .links a svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
 
-/* the cover of the MIT book */
-/* the book alone: its dark backdrop is cut away, the cursor dot and ring stay on the cover */
-.book{height:calc(760px * var(--book-s, 1));display:flex;justify-content:center;transform:translate(var(--book-x, 0px), var(--book-y, 0px))}
-.book img{height:100%;width:auto}
+/* the MIT book on slide 2 */
+.book{height:calc(760px * var(--book-s, 1));display:flex;justify-content:center;align-items:center;transform:translate(var(--book-x, 0px), var(--book-y, 0px))}
+/* DialKit « bookSpeed »: the book leafs through on a stage two A4 pages wide:
+   the cover (the original scan) alone in the middle, each spread across both
+   pages, then the back cover alone in the middle. The stage keeps its size,
+   so nothing around it moves. Only the outer corners are rounded: the spine
+   edge stays square. */
+.book .bk{position:relative;width:min(100%, calc(760px * var(--book-s, 1) * 1.4142));aspect-ratio:1.4142}
+.book .bk > img{position:absolute;top:0;width:50%;height:100%;object-fit:cover;box-shadow:0 0 0 1px var(--line)}
+.book .bk > img:not(.leaf){left:25%;border-radius:0 6px 6px 0}
+.book img.leaf.r{left:50%;border-radius:0 6px 6px 0}
+.book img.leaf.l{left:0;border-radius:6px 0 0 6px}
+/* the back cover is the left page shown alone */
+.book .bk:has(> .leaf.r[hidden]) > .leaf.l{left:25%}
+.book .bk > img[hidden]{display:none}
 
 /* outcome screens */
 .full{margin-top:36px;flex:1;min-height:0}
@@ -582,7 +721,8 @@ a.dep:hover{box-shadow:0 0 0 2px var(--vert)}
    and placed on the board's footer line (--bx/--by are the board's margins) */
 .jump{position:fixed;right:calc(var(--bx) + 120px * var(--k) - 8px);bottom:calc(var(--by) + 55px * var(--k) - 14px);
   display:flex;align-items:center;gap:2px;z-index:5}
-.jump .num{font-family:var(--pixel);font-size:calc(14px * var(--k));letter-spacing:.09em;color:var(--ink-3);padding:0 6px;min-width:calc(72px * var(--k));text-align:center}
+/* one width for every page number, so the arrows never move */
+.jump .num{font-family:var(--pixel);font-size:calc(14px * var(--k));letter-spacing:.09em;color:var(--ink-3);padding:0 6px;width:calc(84px * var(--k));flex:none;box-sizing:border-box;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 .jump button{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:999px;background:transparent;color:var(--ink-3);cursor:pointer}
 .jump button:hover{background:var(--fill-2);color:var(--ink)}
 .jump button:disabled{opacity:.3;cursor:default;background:transparent;color:var(--ink-3)}
@@ -628,7 +768,86 @@ body.editing.on-dark [data-ed]:hover{outline-color:#5a5a5a}
 body.editing.on-dark #edCut{background:#fff;color:var(--ink)}
 #edCut:hover{background:var(--red)}
 #edCut.restore:hover{background:var(--vert);color:var(--ink)}
+/* DialKit « editImages »: the selected image's frame, its four edge handles */
+body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
+#frameBox{position:fixed;z-index:60;display:none;pointer-events:none;outline:2px solid var(--vert);outline-offset:0}
+#frameBox i{position:absolute;pointer-events:auto;background:var(--vert);border-radius:3px;box-shadow:0 0 0 1px var(--ink)}
+#frameBox i[data-e="l"],#frameBox i[data-e="r"]{top:50%;width:8px;height:44px;margin-top:-22px;cursor:ew-resize}
+#frameBox i[data-e="t"],#frameBox i[data-e="b"]{left:50%;height:8px;width:44px;margin-left:-22px;cursor:ns-resize}
+#frameBox i[data-e="l"]{left:-5px}#frameBox i[data-e="r"]{right:-5px}
+#frameBox i[data-e="t"]{top:-5px}#frameBox i[data-e="b"]{bottom:-5px}
+#frameBox b{position:absolute;left:0;top:-26px;font:500 11px/1 var(--mono);background:var(--ink);color:#fff;padding:5px 7px;border-radius:4px;white-space:nowrap}
+@media print{#frameBox{display:none!important}}
 </style>
+<script>
+/* Every edit is also saved to public/prototypes/assets/frank/deck-state.json
+   through /api/deck-state, when the deck runs on the local dev server.
+   The browser keeps its copy (localStorage) for speed; the file is the one
+   that lasts. On load, whichever copy was saved last wins, so the deck reads
+   the same on localhost, on 127.0.0.1, on another port and after a cleared
+   browser. The deployed deck has no such route and skips all of this. */
+(() => {
+  if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+  const KEYS = ["frank-deck-edits-v2", "frank-deck-order-v2", "frank-deck-order-v1",
+    "frank-deck-sections-v1", "frank-deck-deleted-v1", "dialkit:frank-deck-r1", "frank-deck-frames-v1"];
+  const AT = "frank-deck-saved-at";
+  const ls = localStorage, proto = Storage.prototype;
+  const set = proto.setItem.bind(ls), del = proto.removeItem.bind(ls);
+
+  // synchronous on purpose: the deck reads these keys as soon as it runs
+  let file = null;
+  try {
+    const x = new XMLHttpRequest();
+    x.open("GET", "/api/deck-state", false);
+    x.send();
+    if (x.status === 200) file = JSON.parse(x.responseText);
+  } catch {}
+  if (!file) return;
+  const fileAt = Number(file[AT]) || 0;
+  const localEmpty = KEYS.every((k) => ls.getItem(k) == null);
+  // edits made before this sync existed carry no time: they are this
+  // browser's latest, so they count as saved now
+  if (!localEmpty && !ls.getItem(AT)) set(AT, String(Date.now()));
+  const localAt = Number(ls.getItem(AT)) || 0;
+  if (fileAt > localAt || (localEmpty && Object.keys(file).length)) {
+    for (const k of KEYS) file[k] == null ? del(k) : set(k, file[k]);
+    set(AT, String(fileAt));
+  }
+
+  const snapshot = () => {
+    const s = {};
+    for (const k of KEYS) { const v = ls.getItem(k); if (v != null) s[k] = v; }
+    s[AT] = ls.getItem(AT);
+    return JSON.stringify(s);
+  };
+  let timer = 0, dirty = false;
+  const flush = (leaving) => {
+    clearTimeout(timer);
+    if (!dirty) return;
+    dirty = false;
+    const body = snapshot();
+    if (leaving && navigator.sendBeacon(`/api/deck-state`, new Blob([body], { type: "application/json" }))) return;
+    fetch("/api/deck-state", { method: "POST", body, keepalive: true, headers: { "Content-Type": "application/json" } })
+      .then((r) => { if (!r.ok && r.status !== 409) throw r.status; })
+      .catch(() => { dirty = true; timer = setTimeout(flush, 2000); });
+  };
+  const changed = (k) => {
+    if (!KEYS.includes(k)) return;
+    set(AT, String(Date.now()));
+    dirty = true;
+    clearTimeout(timer);
+    timer = setTimeout(flush, 400);
+  };
+  // on the prototype: assigning localStorage.setItem would store an item
+  const setItem = proto.setItem, removeItem = proto.removeItem;
+  proto.setItem = function (k, v) { setItem.call(this, k, v); if (this === ls) changed(k); };
+  proto.removeItem = function (k) { removeItem.call(this, k); if (this === ls) changed(k); };
+  addEventListener("pagehide", () => flush(true));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) flush(true); });
+  // the file was older than this browser's copy: bring it up to date now
+  if (Number(ls.getItem(AT)) > fileAt) { dirty = true; flush(); }
+})();
+</script>
 <link rel="stylesheet" href="vendor/dialkit/styles.css">
 </head>
 <body>
@@ -687,12 +906,12 @@ body.editing.on-dark #edCut{background:#fff;color:var(--ink)}
   <h2>Still sketched by hand, then drafted in AutoCAD and SketchUp.</h2>
   <div class="rule"></div>
   <div class="cols c2" style="margin-top:48px;flex:1;min-height:0">
-    <div style="display:flex;flex-direction:column;gap:22px;min-height:0">
-      <div class="shot" style="flex:1;min-height:0"><img src="assets/frank/office-5308.jpg" alt="Two men at a drafting table reviewing printed plans and sketches" style="object-position:40% 45%"></div>
+    <div>
+      <div class="shot"><img src="assets/frank/office-5308.jpg" alt="Two men at a drafting table reviewing printed plans and sketches" style="object-position:40% 45%"></div>
       <div class="persona"><div><h3>The lead architect and the senior technician</h3><p>My father, on the left, and the senior architectural technician review a set at the drafting table.</p></div></div>
     </div>
-    <div style="display:flex;flex-direction:column;gap:22px;min-height:0">
-      <div class="shot" style="flex:1;min-height:0"><img src="assets/frank/office-5328.jpg" alt="Hand sketches of a wall detail on lined paper beside a printed rendering and a scale ruler" style="object-position:50% 50%"></div>
+    <div>
+      <div class="shot"><img src="assets/frank/office-5328.jpg" alt="Hand sketches of a wall detail on lined paper beside a printed rendering and a scale ruler" style="object-position:50% 50%"></div>
       <div class="persona"><div><h3>Sketch first</h3><p>Details are worked out by hand on paper, then drawn in AutoCAD and SketchUp. Most of the work is still manual.</p></div></div>
     </div>
   </div>
@@ -714,7 +933,7 @@ body.editing.on-dark #edCut{background:#fff;color:var(--ink)}
       </div>
     </div>
     <a class="book" href="https://davidlafond.xyz/work/harvard-mit" target="_blank" rel="noopener" aria-label="Open the Harvard / MIT portfolio">
-      <img src="assets/frank/mit-portfolio-book.png" alt="Book cover: David Khanh Lafond, MIT SA+P application, M.Arch / M.CP 2024"></a>
+      <span class="bk"><img src="assets/frank/mit-pages/page-01.webp" alt="Book cover: David Khanh Lafond, MIT SA+P application, M.Arch / M.CP 2024"><img class="leaf l" alt="" hidden><img class="leaf r" alt="" hidden></span></a>
   </div>
 </div>
 </section>
@@ -733,13 +952,13 @@ body.editing.on-dark #edCut{background:#fff;color:var(--ink)}
   <p class="k">Overview</p>
   <h2>One office. Two technicians. Eight days to find what is worth building.</h2>
   <div class="rule"></div>
-  <div class="cols c4" style="margin-top:64px">
+  <div class="cols c4" style="margin-top:44px">
     <div class="item ov"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg><span class="n">THE OFFICE</span><h3>Lafond Architecte, Québec</h3><p>A lead architect and two technicians. Condo buildings of 100 to 200 units.</p></div>
     <div class="item ov"><span class="logos"><svg class="logo" viewBox="0 0 24 24" role="img" aria-label="autocad"><path fill="#E51050" d="M3.8672 1.0527v.0157L0 3.3848v17.914l3.8965-2.332h18.3398V2.3301c0-.702-.5773-1.2774-1.2793-1.2774H3.8672zm7.5058 4.0098h3.3008l2.9844 9.9512h-2.5879l-.5683-2.1895h-2.9844l-.5703 2.1621h-2.416l2.8417-9.9238zm11.8633.0273v14.877H4.172l-2.0684 1.2383v.4648c0 .702.5793 1.2774 1.2813 1.2774H24V5.0898h-.7637zM12.9668 6.6816l-.9941 4.3243h2.0468l-1.0527-4.3243z"/></svg><svg class="logo" viewBox="0 0 24 24" role="img" aria-label="sketchup"><path fill="#005F9E" d="M.968 9.027l7.717 4.428-.006 1.32-4.39-2.518-2.763 1.57 7.148 4.12.005 1.27-7.658-4.405c.02.516.488 2.106 1.383 3.337.91 1.247 1.946 1.776 1.946 1.776L11.428 24V11.849L.975 5.846zm22.064-3.8L15.22.723S13.982 0 12.008 0C9.952 0 8.76.746 8.76.746l-7.236 4.14 11.009 6.328V24l7.245-4.136s1.295-.715 2.279-2.414c.867-1.496.975-2.943.975-2.943zM11.251 7.308s1.615-.298 2.98.49l2.171 1.25s.003 1.097.003 2.736c0 1.313-1.112 2.674-1.112 2.674l.002-4.816zm6.402 10.562l-2.358 1.353v-1.269l1.835-1.05c1.748-1.26 2.037-3.117 2.037-3.761l-.007-5.705-5.006-2.881s-.76-.499-2.129-.499c-1.367 0-2.113.461-2.113.461L8.154 5.53l-1.11-.641L9.473 3.5s.95-.527 2.544-.527c1.462 0 2.6.571 2.6.571L20.27 6.81l-.007 6.226c.04.957-.406 3.296-2.61 4.835z"/></svg></span><span class="n">THE TOOLS</span><h3>AutoCAD and SketchUp</h3><p>2D plans hold the building. A SketchUp model holds the massing. No interior 3D model.</p></div>
     <div class="item ov"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg><span class="n">MY ROLE</span><h3>Research to running code</h3><p>Interviews, framing, interaction design, and the prototypes, built in code with AI coding agents.</p></div>
     <div class="item ov"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="n">TESTED WITH</span><h3>Guy and Benoît</h3><p>The two technicians, on a real project of 104 units. Two people from one office: no claim beyond them.</p></div>
   </div>
-  <div class="ag ag-ic" style="margin-top:84px">
+  <div class="ag ag-ic" style="margin-top:28px">
     <div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span class="n">01</span><h3>User problem</h3><p>What goes wrong, and when it costs the most.</p></div>
     <div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg><span class="n">02</span><h3>Process</h3><p>Three reframes, two test rounds.</p></div>
     <div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg><span class="n">03</span><h3>Trade-offs</h3><p>What I chose, and what it cost.</p></div>
@@ -763,17 +982,17 @@ body.editing.on-dark #edCut{background:#fff;color:var(--ink)}
     <img src="assets/frank/tl-proto2.jpg" alt="Building prototype 2: the laptop beside the 3D model of the building" style="object-position:62% 45%">
     <img src="assets/frank/tl-feedback2.jpg" alt="Testing prototype 2 with the technicians" style="object-position:50% 50%">
     <img src="assets/frank/p3-niveau.jpg" alt="Prototype 3, the floor screen" style="object-position:52% 50%">
-    <img class="card" src="assets/frank/tl-final.jpg" alt="The title slide of this case study">
+    <img class="card" src="assets/frank/case-study-cover.webp" alt="The closing slide of this case study: Frank, the three prototypes and the Harvard / MIT portfolio" style="object-position:50% 65%">
   </div>
   <div class="wk tl8">
-    <div><span class="d">Fri 23</span><h3>Intro call</h3><p>The brief.</p></div>
-    <div><span class="d">Sat 24</span><h3>Research</h3><p>Reading the office's drawings and workflow.</p></div>
-    <div class="v"><span class="d">Sun 25</span><h3>Prototype 1</h3><p>Built after a weekend of talks with the technicians and my father, who runs the firm.</p></div>
-    <div class="v"><span class="d">Mon 26</span><h3>Feedback 1</h3><p>Prototype 1 shown. Twenty asks from Guy and Benoît.</p></div>
-    <div><span class="d">Tue 27</span><h3>Prototype 2</h3><p>One coordination workspace.</p></div>
-    <div class="v"><span class="d">Wed 28</span><h3>Feedback 2</h3><p>Prototype 2 shown. Usability, not new features.</p></div>
-    <div><span class="d">Thu 29</span><h3>Prototype 3</h3><p>Adjustments from the second test.</p></div>
-    <div><span class="d">Fri 30</span><h3>Final + case study</h3><p>Last adjustments, what I learned, this deck.</p></div>
+    <div><span class="d">Fri 23</span><svg class="tli" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg><h3>Intro call</h3><p>The brief.</p></div>
+    <div><span class="d">Sat 24</span><svg class="tli" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><h3>Research</h3><p>Reading the office's drawings and workflow.</p></div>
+    <div class="v"><span class="d">Sun 25</span><svg class="tli" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></svg><h3>Prototype 1</h3><p>Built after a weekend of talks with the technicians and my father, who runs the firm.</p></div>
+    <div class="v"><span class="d">Mon 26</span><svg class="tli" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M7 11h10"/><path d="M7 15h6"/><path d="M7 7h8"/></svg><h3>Feedback 1</h3><p>Prototype 1 shown. Twenty asks from Guy and Benoît.</p></div>
+    <div><span class="d">Tue 27</span><svg class="tli" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></svg><h3>Prototype 2</h3><p>One coordination workspace.</p></div>
+    <div class="v"><span class="d">Wed 28</span><svg class="tli" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M7 11h10"/><path d="M7 15h6"/><path d="M7 7h8"/></svg><h3>Feedback 2</h3><p>Prototype 2 shown. Usability, not new features.</p></div>
+    <div><span class="d">Thu 29</span><svg class="tli" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></svg><h3>Prototype 3</h3><p>Adjustments from the second test.</p></div>
+    <div><span class="d">Fri 30</span><svg class="tli" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><h3>Final + case study</h3><p>Last adjustments, what I learned, this deck.</p></div>
   </div>
   </div>
   <p class="lede mt" style="font-size:21px">Green marks a day with the users. Each prototype answered the test before it.</p>
@@ -791,6 +1010,59 @@ body.editing.on-dark #edCut{background:#fff;color:var(--ink)}
     <div class="ppl"><div class="shot"><img src="assets/frank/benoit.jpg" alt="Benoît at his desk" style="object-position:50% 55%"></div><div><h3><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>Benoît</h3><p>AutoCAD plans. The 2D sheets are the source of truth.</p></div></div>
     <div class="ppl"><div class="shot"><img src="assets/frank/software.jpg" alt="AutoCAD and SketchUp on two screens" style="object-position:48% 42%"></div><div><h3><svg class="pi-logo" viewBox="0 0 24 24" role="img" aria-label="autocad"><path fill="#E51050" d="M3.8672 1.0527v.0157L0 3.3848v17.914l3.8965-2.332h18.3398V2.3301c0-.702-.5773-1.2774-1.2793-1.2774H3.8672zm7.5058 4.0098h3.3008l2.9844 9.9512h-2.5879l-.5683-2.1895h-2.9844l-.5703 2.1621h-2.416l2.8417-9.9238zm11.8633.0273v14.877H4.172l-2.0684 1.2383v.4648c0 .702.5793 1.2774 1.2813 1.2774H24V5.0898h-.7637zM12.9668 6.6816l-.9941 4.3243h2.0468l-1.0527-4.3243z"/></svg><svg class="pi-logo" viewBox="0 0 24 24" role="img" aria-label="sketchup"><path fill="#005F9E" d="M.968 9.027l7.717 4.428-.006 1.32-4.39-2.518-2.763 1.57 7.148 4.12.005 1.27-7.658-4.405c.02.516.488 2.106 1.383 3.337.91 1.247 1.946 1.776 1.946 1.776L11.428 24V11.849L.975 5.846zm22.064-3.8L15.22.723S13.982 0 12.008 0C9.952 0 8.76.746 8.76.746l-7.236 4.14 11.009 6.328V24l7.245-4.136s1.295-.715 2.279-2.414c.867-1.496.975-2.943.975-2.943zM11.251 7.308s1.615-.298 2.98.49l2.171 1.25s.003 1.097.003 2.736c0 1.313-1.112 2.674-1.112 2.674l.002-4.816zm6.402 10.562l-2.358 1.353v-1.269l1.835-1.05c1.748-1.26 2.037-3.117 2.037-3.761l-.007-5.705-5.006-2.881s-.76-.499-2.129-.499c-1.367 0-2.113.461-2.113.461L8.154 5.53l-1.11-.641L9.473 3.5s.95-.527 2.544-.527c1.462 0 2.6.571 2.6.571L20.27 6.81l-.007 6.226c.04.957-.406 3.296-2.61 4.835z"/></svg>Two programs</h3><p>AutoCAD and SketchUp. Nothing links them.</p></div></div>
     <div class="ppl"><div class="shot"><img src="assets/frank/paperwork.jpg" alt="Printed sheets with red markups" style="object-position:55% 60%"></div><div><h3><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></svg>Paper</h3><p>Notes, changes and the schedule, marked up by hand.</p></div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============================================================ context: the profession in numbers -->
+<section class="s" data-sec="Overview">
+<div class="b">
+  <p class="k">Context</p>
+  <h2>Most firms are small, and small firms still draw in CAD.</h2>
+  <div class="rule"></div>
+  <div class="ctx">
+    <div>
+      <p class="ch">Canada<span>Architecture firms by size, CompanyData 2026</span></p>
+      <div class="ctx-top">
+        <div><b class="big">8,932</b><span>architecture firms</span></div>
+        <div class="ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="t" cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="90 100"/></svg><b>90%</b></div>
+        <p>have fewer than 10 employees</p>
+      </div>
+      <div class="hb">
+        <span>1–4 employees</span><div><i style="--v:71"></i><b>6,315</b><em>71%</em></div>
+        <span>5–9 employees</span><div><i style="--v:19"></i><b>1,695</b><em>19%</em></div>
+        <span>10–19 employees</span><div><i style="--v:5"></i><b>460</b><em>5%</em></div>
+        <span>20–49 employees</span><div><i style="--v:4"></i><b>353</b><em>4%</em></div>
+        <span>50–99 employees</span><div><i style="--v:0.6"></i><b>52</b><em>0.6%</em></div>
+        <span>100+ employees</span><div><i style="--v:0.5"></i><b>44</b><em>0.5%</em></div>
+      </div>
+    </div>
+    <div>
+      <p class="ch">Software use by firm size<span>Share of U.S. firms using each program, AIA 2024</span></p>
+      <table class="sw">
+        <thead><tr><th></th><th>1–4<small>employees</small></th><th>5–9<small>employees</small></th><th>10–19<small>employees</small></th><th>20–49<small>employees</small></th><th>50+<small>employees</small></th></tr></thead>
+        <tbody>
+          <tr><th><span class="swl"><img src="assets/frank/logos/revit.png" alt=""><span>Revit<small>BIM</small></span></span></th><td><b>28%</b><i style="--v:28"></i></td><td><b>52%</b><i style="--v:52"></i></td><td><b>74%</b><i style="--v:74"></i></td><td><b>87%</b><i style="--v:87"></i></td><td><b>93%</b><i style="--v:93"></i></td></tr>
+          <tr><th><span class="swl"><img src="assets/frank/logos/autocad.png" alt=""><span>AutoCAD<small>CAD</small></span></span></th><td><b>62%</b><i style="--v:62"></i></td><td><b>59%</b><i style="--v:59"></i></td><td><b>52%</b><i style="--v:52"></i></td><td><b>45%</b><i style="--v:45"></i></td><td><b>32%</b><i style="--v:32"></i></td></tr>
+          <tr><th><span class="swl"><img src="assets/frank/logos/archicad.svg" alt=""><span>Archicad<small>BIM</small></span></span></th><td><b>12%</b><i style="--v:12"></i></td><td><b>18%</b><i style="--v:18"></i></td><td><b>25%</b><i style="--v:25"></i></td><td><b>28%</b><i style="--v:28"></i></td><td><b>27%</b><i style="--v:27"></i></td></tr>
+          <tr><th><span class="swl"><img src="assets/frank/logos/sketchup.svg" alt=""><span>SketchUp<small>3D modelling</small></span></span></th><td><b>49%</b><i style="--v:49"></i></td><td><b>38%</b><i style="--v:38"></i></td><td><b>24%</b><i style="--v:24"></i></td><td><b>16%</b><i style="--v:16"></i></td><td><b>11%</b><i style="--v:11"></i></td></tr>
+          <tr><th><span class="swl"><img src="assets/frank/logos/rhino.png" alt=""><span>Rhino<small>3D modelling</small></span></span></th><td><b>18%</b><i style="--v:18"></i></td><td><b>24%</b><i style="--v:24"></i></td><td><b>27%</b><i style="--v:27"></i></td><td><b>24%</b><i style="--v:24"></i></td><td><b>19%</b><i style="--v:19"></i></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <p class="ch">BIM adoption by firm size<span>Share of U.S. firms using BIM on billable projects, 2024</span></p>
+      <div class="vb">
+        <div><b>51%</b><i style="--v:51"></i></div>
+        <div><b>88%</b><i style="--v:88"></i></div>
+        <div><b>95%</b><i style="--v:95"></i></div>
+      </div>
+      <div class="vb-l"><span>1–9<br>employees</span><span>10–49<br>employees</span><span>50+<br>employees</span></div>
+      <div class="qc">
+        <p class="ch">Québec architects using BIM<span>Ordre des architectes du Québec, 2023</span></p>
+        <div><i></i><b>60%</b></div>
+      </div>
+    </div>
   </div>
 </div>
 </section>
@@ -833,33 +1105,29 @@ body.editing.on-dark #edCut{background:#fff;color:var(--ink)}
 </section>
 
 <!-- ============================================================ problem 4: the real problem -->
-<section class="s" data-sec="Overview">
+<section class="s duo" data-sec="Overview">
 <div class="b">
-  <p class="k">The real problem</p>
-  <h2>The drawings change every week. Nobody can say why a year later.</h2>
+  <p class="k">Problem</p>
+  <h2>The plans change every week.<br>History is lost.</h2>
   <div class="rule"></div>
-  <div class="cols c5-7" style="margin-top:36px;gap:48px;flex:1;min-height:0">
-    <div class="rp">
-      <p class="lede" style="font-size:19px;margin:0">The client, the developer, the engineers and the city call to move a wall or cut a unit. The edit goes into the plan. The reason stays in a phone call.</p>
-      <div><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></svg><b>30 cm</b><span>A rear setback this short, noticed after submission, costs a resubmission, and a search for who asked.</span></div>
-      <div><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><b>7 in 10</b><span>Client changes that are small cost cuts, asked for by phone or email.</span></div>
-      <div><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg><b>10 pages</b><span>Of code study, redone when a change touches glazing, area or unit count.</span></div>
-    </div>
-    <figure class="pf"><div class="shot"><img src="assets/frank/intv-changes.jpg" alt="Interview notes, changes and the reason behind them: why was this changed, what changed between two revisions, the knock-on effect of a change" style="object-position:top left"></div><p class="cap pc"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4M2 10h4M2 14h4M2 18h4"/><path d="M21.38 5.62a1 1 0 0 0-3-3l-5.01 5.01a2 2 0 0 0-.5.86l-.84 2.87a.5.5 0 0 0 .62.62l2.87-.84a2 2 0 0 0 .86-.5z"/></svg><span class="mono">Interview notes — Oct 26</span>Both technicians, high priority: « Two years later nobody remembers who asked or why. »</p></figure>
+  <div class="cards3 bad">
+    <div><span class="no">1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><rect x="3" y="4" width="6" height="6" rx="1"/></svg><h3>Project coordination</h3><p>Tracking consultants, contractors, drawings and deadlines.</p><span class="tag">High impact</span></div>
+    <div><span class="no">2</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></svg><h3>Regulatory and permit work</h3><p>Zoning research, code checks, permit packages and revisions.</p><span class="tag">High impact</span></div>
+    <div><span class="no">3</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><h3>Software fragmentation</h3><p>Information scattered across email, CAD, spreadsheets and PDFs.</p><span class="tag">High impact</span></div>
   </div>
 </div>
 </section>
 
 <!-- ============================================================ problem 5: the problem, framed -->
-<section class="s" data-sec="Overview">
+<section class="s duo" data-sec="Overview">
 <div class="b">
-  <p class="k">The problem, framed</p>
-  <h2 style="max-width:1250px">Give the office a memory of every change, kept with the drawings it already makes.</h2>
+  <p class="k">Solution</p>
+  <h2>Give the office a memory of every change.</h2>
   <div class="rule"></div>
-  <div class="cols c3 qs">
-    <div><p class="qn"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg><span class="n">01</span></p><h3>What changed?</h3><figure class="pf"><div class="shot"><img src="assets/frank/crop-p1-change.jpg" alt="Prototype 1 gap card: window F-05-09, 1800 mm in the plan against 1560 mm in the model, since revision R03"></div><p class="cap pc"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg><span class="mono">V1</span>Each gap names the revision it appeared in.</p></figure></div>
-    <div><p class="qn"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="n">02</span></p><h3>Who asked for it, and why?</h3><figure class="pf"><div class="shot"><img src="assets/frank/crop-p3-comments.jpg" alt="Prototype 3 comments: each names its author, role, unit, sheet and time"></div><p class="cap pc"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg><span class="mono">V3</span>Every comment names who, the unit and the sheet.</p></figure></div>
-    <div><p class="qn"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg><span class="n">03</span></p><h3>Do the drawings still agree?</h3><figure class="pf"><div class="shot"><img src="assets/frank/crop-p3-conflicts.jpg" alt="Prototype 3 conflicts list: overlaps between the architecture and the drainage and distribution drawings, per unit"></div><p class="cap pc"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg><span class="mono">V3</span>Overlaps between the drawings, listed per unit.</p></figure></div>
+  <div class="cards3 good">
+    <div><span class="no">1</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="9" r="7"/><circle cx="9" cy="15" r="7"/></svg><h3>Every consultant on one plan</h3><p>The surveyor's and engineers' sheets lie over the architecture, and each clash is listed by unit.</p><span class="tag">Prototype 2</span></div>
+    <div><span class="no">2</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 15v-3"/><path d="M14 15v-3"/><path d="M18 15v-3"/><path d="M2 8V4"/><path d="M22 6H2"/><path d="M22 8V4"/><path d="M6 15v-3"/><rect x="2" y="12" width="20" height="8" rx="2"/></svg><h3>Areas counted per unit</h3><p>The unit list is the area table: net, circulation and gross area, with a switch to each unit's openings.</p><span class="tag">Prototype 3</span></div>
+    <div><span class="no">3</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1"/><path d="M19 3a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1"/><path d="m7 15 3 3"/><path d="m7 21 3-3H5a2 2 0 0 1-2-2v-2"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="3" width="7" height="7" rx="1"/></svg><h3>One record beside CAD</h3><p>Plans, model, sheets and comments in one place. Each comment names who asked, the unit and the sheet.</p><span class="tag">Prototype 3</span></div>
   </div>
 </div>
 </section>
@@ -1163,6 +1431,7 @@ body.editing.on-dark #edCut{background:#fff;color:var(--ink)}
   <div class="cols c5-7" style="margin-top:56px">
     <div class="q"><blockquote>Both technicians focused on usability and workflow details rather than new features.</blockquote><cite>Central finding, prototype 2 testing notes</cite>
       <p style="margin-top:28px">So prototype 3 added little. It made what was there behave the way an architect expects.</p>
+      <p class="k qk">Core finding</p>
       <p class="k" style="margin-top:40px">Core feedback</p>
       <ul class="core">
         <li><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg><b><i>01</i>Tracking</b><span>Every note leads back to its project.</span></li>
@@ -1777,12 +2046,12 @@ body.editing.on-dark #edCut{background:#fff;color:var(--ink)}
   <div class="rule"></div>
   <p class="lede" style="font-size:21px;max-width:1040px">Each page I built is kept in the order I made it: the options I compared, each component in its different states, and the one I chose. The project now has a history of every decision and of what drove it.</p>
   <div class="cols c2" style="margin-top:40px;flex:1;min-height:0">
-    <div style="display:flex;flex-direction:column;gap:12px;min-height:0">
-      <div class="shot" style="flex:1;min-height:0"><img src="assets/frank/archive-days.jpg" alt="The archive page: 114 pages over five days, one row per day" style="object-position:50% 30%"></div>
+    <div style="gap:12px">
+      <div class="shot"><img src="assets/frank/archive-days.jpg" alt="The archive page: 114 pages over five days, one row per day" style="object-position:50% 30%"></div>
       <p class="cap">Every HTML page I made to design the product, one row per day, October 25 to 30.</p>
     </div>
-    <div style="display:flex;flex-direction:column;gap:12px;min-height:0">
-      <div class="shot" style="flex:1;min-height:0"><video src="assets/frank/archive-scroll.mp4" autoplay muted loop playsinline aria-label="Scrolling through every page in the archive, each with its moving thumbnail" style="width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block"></video></div>
+    <div style="gap:12px">
+      <div class="shot"><video src="assets/frank/archive-scroll.mp4" autoplay muted loop playsinline aria-label="Scrolling through every page in the archive, each with its moving thumbnail" style="width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block"></video></div>
       <p class="cap">Each thumbnail is one HTML page: a component, a screen, or several versions of it side by side.</p>
     </div>
   </div>
@@ -2051,28 +2320,27 @@ body.editing.on-dark #edCut{background:#fff;color:var(--ink)}
     if (i !== cur) show(i);
   });
 
-  /* pointer: a short press is a click, a horizontal drag is a swipe */
-  let x0 = null, y0 = 0, t0 = 0, onLink = false;
-  addEventListener("pointerdown", (e) => {
-    x0 = e.clientX; y0 = e.clientY; t0 = performance.now();
-    onLink = !!e.target.closest("a,button");
-  });
+  /* pointer: a horizontal drag is a swipe; a click never pages */
+  let x0 = null, y0 = 0;
+  addEventListener("pointerdown", (e) => { x0 = e.clientX; y0 = e.clientY; });
   addEventListener("pointerup", (e) => {
     if (x0 === null) return;
     if (document.body.classList.contains("gridding")) { x0 = null; return; }
     /* while editing, a press places the caret and a drag selects text */
     if (document.body.classList.contains("editing")) { x0 = null; return; }
+    /* while editing images, a drag resizes a frame */
+    if (document.body.classList.contains("framing")) { x0 = null; return; }
     const dx = e.clientX - x0, dy = e.clientY - y0;
     x0 = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { go(dx < 0 ? 1 : -1); return; }
-    if (onLink || Math.hypot(dx, dy) > 8 || performance.now() - t0 > 600) return;
-    go(e.clientX < innerWidth / 3 ? -1 : 1);
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
   });
 
   /* one wheel gesture, one slide; trackpad momentum is swallowed */
   let acc = 0, lock = 0;
   addEventListener("wheel", (e) => {
     if (document.body.classList.contains("gridding")) return;
+    // the DialKit panel scrolls on its own
+    if (e.target.closest?.("[class*=dialkit],[class*=DialKit]")) return;
     e.preventDefault();
     const now = performance.now();
     if (now < lock) return;
@@ -2216,6 +2484,34 @@ body.editing.on-dark #edCut{background:#fff;color:var(--ink)}
     linkHover: { type: "select", options: ["Ink underline", "Green underline", "Arrow nudge", "Underline draws", "Green highlight", "Ink fill", "URL lights up"], default: "Green highlight" },
     /* section dividers: size of the big title */
     dividerTitle: { type: "select", options: ["120 · extra small", "160 · small", "200 · medium", "240 · large", "300 · huge"], default: "240 · large" },
+    /* section dividers: letter spacing of the big title, in em */
+    dividerTracking: [-0.055, -0.12, 0.05, 0.001],
+    /* every slide's content, between the section tracker and the footer; 1 = as drawn */
+    contentScale: [1, 0.6, 1.4, 0.01],
+    /* section dividers' content: number, title and line; 1 = as drawn */
+    coverScale: [1, 0.6, 1.4, 0.01],
+    /* every slide: space above and under the content, in slide pixels */
+    topGap: [96, 0, 300, 1],
+    bottomGap: [120, 0, 300, 1],
+    /* feedback slides: space between "They said" and the Problem box */
+    saidGap: [50, 0, 80, 1],
+    /* the content's twelve-column alignment grid, over every slide */
+    alignGrid: false,
+    /* images: click one, drag its frame's edges; X and Y move the picture inside, in % */
+    editImages: false,
+    imageX: [50, 0, 100, 1],
+    imageY: [50, 0, 100, 1],
+    /* zooms the picked picture inside its frame; X and Y then pan across it */
+    imageScale: [1, 1, 3, 0.01],
+    /* moves and sizes the picked picture, caption included, on the slide */
+    pictureX: [0, -600, 600, 1],
+    pictureY: [0, -400, 400, 1],
+    pictureScale: [1, 0.3, 2.5, 0.01],
+    /* this slide's pictures and screens beside the text, as one group: px, px, × */
+    mediaX: [0, -600, 600, 1],
+    mediaY: [0, -400, 400, 1],
+    mediaScale: [1, 0.3, 2.5, 0.01],
+    resetImage: { type: "action", label: "Reset this image" },
     resetSlide: { type: "action", label: "Reset this slide" },
     resetAll: { type: "action", label: "Reset all edits" },
     /* every slide at once: drag to reorder, or into another section's row */
@@ -2225,14 +2521,32 @@ body.editing.on-dark #edCut{background:#fff;color:var(--ink)}
     /* slide 2: nudge the book, in slide pixels */
     bookX: [0, -400, 400, 1],
     bookY: [0, -300, 300, 1],
+    /* key numbers: size of the word under each number (units, layers…), in px; the number stays 84 */
+    statWord: [56, 24, 120, 1],
+    /* prototype 3 screens: moves each full screenshot and its three notes, in px; + is down */
+    screenY: [0, -300, 300, 1],
+    /* problem and solution slides: space between the three cards, in px */
+    cardGap: [230, 0, 400, 1],
+    cardX: [0, -400, 400, 1],
+    cardY: [0, -300, 300, 1],
+    cardWidth: [300, 200, 480, 1],
+    /* slide 2: the book leafs through the portfolio, cover, 29 spreads, back cover; steps a second, 0 = cover only */
+    bookSpeed: [3, 0, 15, 0.5],
     resetOrder: { type: "action", label: "Reset slide order" },
     restoreSlides: { type: "action", label: "Restore deleted slides" },
   }, {
     id: "frank-deck-r1", persist: true,
     onAction: (path) => {
-      const slide = allSlides[(parseInt(location.hash.slice(1), 10) || 1) - 1].dataset.edk + "#";
-      if (path === "resetSlide") reset((k) => k.startsWith(slide));
-      if (path === "resetAll" && confirm("Undo every text edit and removal in the deck?")) { localStorage.removeItem(SN); reset(() => true); }
+      const slideKey = allSlides[(parseInt(location.hash.slice(1), 10) || 1) - 1].dataset.edk;
+      const slide = slideKey + "#";
+      if (path === "resetSlide") {
+        Object.keys(frames).filter((k) => k.startsWith(slideKey + "@")).forEach((k) => delete frames[k]);
+        saveFrames(); reset((k) => k.startsWith(slide));
+      }
+      if (path === "resetAll" && confirm("Undo every text edit, removal and image frame in the deck?")) {
+        localStorage.removeItem(SN); localStorage.removeItem(FRAMES); reset(() => true);
+      }
+      if (path === "resetImage") resetImage();
       if (path === "restoreSlides" && confirm("Bring back every slide deleted in the grid view?")) {
         localStorage.removeItem("frank-deck-deleted-v1"); dial.setValue("gridView", false); location.reload();
       }
@@ -2348,8 +2662,393 @@ body.editing.on-dark #edCut{background:#fff;color:var(--ink)}
     grid.remove(); grid = null;
     if (changed) location.reload();
   }
+  /* Image frames (DialKit « editImages »). Click a picture: its frame, the box
+     that clips it, is outlined with a handle on each edge. Dragging an edge
+     resizes the frame; the picture keeps its object-fit, so it grows and
+     shrinks in proportion. Image X and Image Y move the picture inside the
+     frame (object-position). A left or top drag keeps the opposite edge
+     where it was. Each frame is keyed by its slide and its order on that
+     slide and kept in localStorage, like the text edits. */
+  const FRAMES = "frank-deck-frames-v1";
+  const frames = JSON.parse(localStorage.getItem(FRAMES) || "{}");
+  const saveFrames = () => localStorage.setItem(FRAMES, JSON.stringify(frames));
+  const media = [];
+  allSlides.forEach((slide) => {
+    let n = 0;
+    slide.querySelectorAll(".b img, .b video").forEach((m) => {
+      if (m.closest(".trk,.foot,.me,.sign") || m.classList.contains("leaf")) return;
+      m.dataset.frame = `${slide.dataset.edk}@${++n}`;
+      media.push(m);
+    });
+  });
+  /* the frame is the box that clips the picture when it holds only that
+     picture; otherwise the picture is its own frame */
+  const frameOf = (m) => {
+    const p = m.parentElement;
+    return p.matches(".shot, .zm, .pic > a, .live, a.book") && p.querySelectorAll("img, video").length === 1 ? p : m;
+  };
+  const base = new Map(); // a frame's margins as drawn, before any drag
+  const applyFrame = (m) => {
+    const f = frames[m.dataset.frame];
+    if (!f) return;
+    const box = frameOf(m);
+    if (!base.has(box)) {
+      const cs = getComputedStyle(box);
+      base.set(box, { ml: parseFloat(cs.marginLeft) || 0, mt: parseFloat(cs.marginTop) || 0 });
+    }
+    if (f.w != null) {
+      const b = base.get(box);
+      Object.assign(box.style, { width: `${f.w}px`, height: `${f.h}px`, flex: "none", aspectRatio: "auto",
+        maxWidth: "none", maxHeight: "none", marginLeft: `${b.ml + (f.ml || 0)}px`, marginTop: `${b.mt + (f.mt || 0)}px` });
+      // the picture fills its frame at its own proportions: a stretched fit becomes cover
+      const fit = getComputedStyle(m).objectFit;
+      m.style.objectFit = fit === "fill" || fit === "none" ? "cover" : fit;
+      if (box !== m) Object.assign(m.style, { width: "100%", height: "100%", maxWidth: "none", maxHeight: "none", aspectRatio: "auto" });
+    }
+    if (f.x != null) m.style.objectPosition = `${f.x}% ${f.y}%`;
+    /* Image Scale: the picture grows from the point X / Y name, and a clip
+       cut back to its own box keeps the frame where it was */
+    const s = f.s || 1;
+    if (s > 1) {
+      const ox = f.x ?? 50, oy = f.y ?? 50, k = 1 - 1 / s;
+      const r = parseFloat(getComputedStyle(box).borderTopLeftRadius) || 0;
+      m.dataset.zt = `scale(${s})`;
+      Object.assign(m.style, { transformOrigin: `${ox}% ${oy}%`, transform: `${m.dataset.slx || ""} ${m.dataset.zt}`,
+        clipPath: `inset(${oy * k}% ${(100 - ox) * k}% ${(100 - oy) * k}% ${ox * k}% round ${r / s}px)` });
+      m.dataset.zoom = `${s} ${ox} ${oy}`;
+    } else if (m.dataset.zoom) {
+      Object.assign(m.style, { transformOrigin: "", transform: m.dataset.slx || "", clipPath: "" });
+      delete m.dataset.zoom; delete m.dataset.zt;
+    }
+    /* Picture X / Y / Scale: the figure moves and grows from its top left
+       corner; the slide fit ignores it, so the rest of the slide holds still */
+    const fig = m.closest("figure") || box;
+    const mx = f.mx || 0, my = f.my || 0, ms = f.ms || 1;
+    if (mx || my || ms !== 1) {
+      if (fig !== m) fig.style.transformOrigin = "0 0";
+      Object.assign(fig.style, { translate: `${mx}px ${my}px`, scale: `${ms}` });
+      fig.dataset.move = "";
+    } else if (fig.dataset.move != null) {
+      Object.assign(fig.style, { translate: "", scale: "" });
+      if (fig !== m) fig.style.transformOrigin = "";
+      delete fig.dataset.move;
+    }
+  };
+  /* an element's box without its Image Scale, for the outline and the fit */
+  const rectOf = (e) => {
+    const q = e.getBoundingClientRect();
+    if (!e.dataset?.zoom) return q;
+    const [s, ox, oy] = e.dataset.zoom.split(" ").map(Number);
+    const w = q.width / s, h = q.height / s;
+    const left = q.left - (ox / 100) * w * (1 - s), top = q.top - (oy / 100) * h * (1 - s);
+    return { left, top, width: w, height: h, right: left + w, bottom: top + h };
+  };
+  media.forEach(applyFrame);
+
+  const fbox = document.createElement("div");
+  fbox.id = "frameBox";
+  fbox.innerHTML = '<b></b><i data-e="l"></i><i data-e="r"></i><i data-e="t"></i><i data-e="b"></i>';
+  document.body.append(fbox);
+  let picked = null, syncing = false;
+  const sizeTag = fbox.querySelector("b");
+  const showBox = () => {
+    if (!picked || !picked.isConnected) { fbox.style.display = "none"; return; }
+    const r = rectOf(frameOf(picked));
+    Object.assign(fbox.style, { display: "block", left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    const cs = getComputedStyle(frameOf(picked));
+    sizeTag.textContent = `${Math.round(parseFloat(cs.width))} × ${Math.round(parseFloat(cs.height))}`;
+  };
+  /* the picture's current place in its frame, in percent; 50 when it is set
+     in pixels or not at all */
+  const position = (m) => getComputedStyle(m).objectPosition.split(" ").map((p) => (p.endsWith("%") ? parseFloat(p) : 50));
+  const pick = (m) => {
+    picked = m;
+    showBox();
+    if (!m) return;
+    const [x, y] = position(m);
+    syncing = true;
+    dial.setValue("imageX", Math.round(x));
+    dial.setValue("imageY", Math.round(y));
+    dial.setValue("imageScale", frames[m.dataset.frame]?.s || 1);
+    dial.setValue("pictureX", frames[m.dataset.frame]?.mx || 0);
+    dial.setValue("pictureY", frames[m.dataset.frame]?.my || 0);
+    dial.setValue("pictureScale", frames[m.dataset.frame]?.ms || 1);
+    syncing = false;
+  };
+  const setFraming = (on) => {
+    document.body.classList.toggle("framing", on);
+    if (!on) pick(null);
+  };
+  document.addEventListener("click", (e) => {
+    if (!document.body.classList.contains("framing")) return;
+    if (e.target.closest("[class*=dialkit]") || fbox.contains(e.target)) return;
+    // the first framed picture under the pointer, even under a label or the book's page layer
+    const m = document.elementsFromPoint(e.clientX, e.clientY).find((el) => el.dataset?.frame && el.closest(".deck"));
+    // while framing, a picture inside a link is picked, not followed
+    if (e.target.closest(".deck a")) e.preventDefault();
+    pick(m || null);
+  }, true);
+  fbox.addEventListener("pointerdown", (e) => {
+    const edge = e.target.dataset?.e;
+    if (!edge || !picked) return;
+    e.preventDefault(); e.stopPropagation();
+    const m = picked, box = frameOf(m), cs = getComputedStyle(box);
+    const w0 = parseFloat(cs.width), h0 = parseFloat(cs.height);
+    const r = rectOf(box);
+    const k = r.width / w0 || 1; // screen pixels per frame pixel
+    const f0 = { ml: 0, mt: 0, ...frames[m.dataset.frame] };
+    const x0 = e.clientX, y0 = e.clientY;
+    const move = (ev) => {
+      const dx = (ev.clientX - x0) / k, dy = (ev.clientY - y0) / k;
+      let w = w0, h = h0, ml = f0.ml, mt = f0.mt;
+      if (edge === "r") w = w0 + dx;
+      if (edge === "l") { w = w0 - dx; ml = f0.ml + (w0 - Math.max(24, w)); }
+      if (edge === "b") h = h0 + dy;
+      if (edge === "t") { h = h0 - dy; mt = f0.mt + (h0 - Math.max(24, h)); }
+      frames[m.dataset.frame] = { ...frames[m.dataset.frame], w: Math.round(Math.max(24, w)), h: Math.round(Math.max(24, h)),
+        ml: Math.round(ml), mt: Math.round(mt) };
+      applyFrame(m); showBox();
+    };
+    const up = () => {
+      removeEventListener("pointermove", move); removeEventListener("pointerup", up);
+      saveFrames(); queueFit(); requestAnimationFrame(showBox);
+    };
+    addEventListener("pointermove", move); addEventListener("pointerup", up);
+  });
+  const moveImage = (x, y, s, mx, my, ms) => {
+    if (syncing || !picked) return;
+    const [cx, cy] = position(picked);
+    const f = frames[picked.dataset.frame] || {};
+    if (Math.round(cx) === x && Math.round(cy) === y && (f.s || 1) === s
+      && (f.mx || 0) === mx && (f.my || 0) === my && (f.ms || 1) === ms) return;
+    frames[picked.dataset.frame] = { ...f, x, y, s, mx, my, ms };
+    applyFrame(picked); saveFrames(); showBox();
+  };
+  /* Media X / Y / Scale, one setting per slide: the slide's pictures, screens
+     and live pages beside the text move and grow as one group from its top
+     left corner. When they sit in separate columns, each column takes the
+     same move around the group's corner, so the group keeps its shape. The
+     slide fit ignores the move. Kept in the frames store as `<slide>@media`. */
+  const TEXT = "h1, h2, dl, .lede, p.k, .rule";
+  const groups = new Map();
+  const partsOf = (slide) => {
+    if (groups.has(slide)) return groups.get(slide);
+    const media = [...slide.querySelectorAll(".b img, .b video, .b iframe")].filter((m) =>
+      !m.closest(".trk,.foot,.me,.sign,.book,table,.nums,.cards3") && !m.classList.contains("leaf"));
+    const parts = [];
+    if (media.length) {
+      let lca = media[0].parentElement;
+      while (!media.every((m) => lca.contains(m))) lca = lca.parentElement;
+      const collect = (n) => {
+        if (!n.matches(TEXT) && !n.querySelector(TEXT)) { parts.push(n); return; }
+        for (const c of n.children) if (media.some((m) => c.contains(m))) collect(c);
+      };
+      collect(lca);
+    }
+    groups.set(slide, parts);
+    return parts;
+  };
+  const applyMedia = (slide) => {
+    const parts = partsOf(slide);
+    if (!parts.length) return;
+    const f = frames[`${slide.dataset.edk}@media`] || {};
+    const mx = f.mx || 0, my = f.my || 0, ms = f.ms || 1;
+    parts.forEach((p) => { if (p.dataset.slx != null) { p.style.transform = p.dataset.zt || ""; delete p.dataset.slx; } });
+    if (!mx && !my && ms === 1) return;
+    const rs = parts.map((p) => p.getBoundingClientRect());
+    const gl = Math.min(...rs.map((r) => r.left)), gt = Math.min(...rs.map((r) => r.top));
+    parts.forEach((p, i) => {
+      const k = rs[i].width / (p.offsetWidth || rs[i].width) || 1; // screen px per layout px
+      const [ox, oy] = getComputedStyle(p).transformOrigin.split(" ").map(parseFloat);
+      const gx = (gl - rs[i].left) / k, gy = (gt - rs[i].top) / k;
+      // about the group's corner, whatever this element's transform-origin is
+      p.dataset.slx = `translate(${gx - ox + mx}px, ${gy - oy + my}px) scale(${ms}) translate(${ox - gx}px, ${oy - gy}px)`;
+      p.style.transform = `${p.dataset.slx} ${p.dataset.zt || ""}`.trim();
+    });
+  };
+  const slideNow = () => allSlides[(parseInt(location.hash.slice(1), 10) || 1) - 1];
+  /* Per-slide dials: each slide keeps its own value, kept in the frames store
+     as `<slide>@slide`, and set on the slide itself as the CSS variable. A
+     slide without its own value uses the default. */
+  const PER = { saidGap: [50, "--said-gap"], screenY: [0, "--scr-y"], cardGap: [230, "--card-gap"], cardX: [0, "--card-x"], cardY: [0, "--card-y"], cardWidth: [300, "--card-w"], statWord: [56, "--num-word"] };
+  const applySlide = (s) => {
+    const f = frames[`${s.dataset.edk}@slide`] || {};
+    for (const [k, [, css]] of Object.entries(PER)) {
+      if (f[k] != null) s.style.setProperty(css, f[k] + "px"); else s.style.removeProperty(css);
+    }
+  };
+  allSlides.forEach(applySlide);
+  /* on every slide change the panel shows that slide's values */
+  const syncSlide = () => {
+    const s = slideNow();
+    if (!s) return;
+    const f = frames[`${s.dataset.edk}@media`] || {}, p = frames[`${s.dataset.edk}@slide`] || {};
+    syncing = true;
+    dial.setValue("mediaX", f.mx || 0); dial.setValue("mediaY", f.my || 0); dial.setValue("mediaScale", f.ms || 1);
+    for (const [k, [d]] of Object.entries(PER)) dial.setValue(k, p[k] ?? d);
+    // no picture is picked on a new slide: the picture dials rest at neutral
+    dial.setValue("imageX", 50); dial.setValue("imageY", 50); dial.setValue("imageScale", 1);
+    dial.setValue("pictureX", 0); dial.setValue("pictureY", 0); dial.setValue("pictureScale", 1);
+    syncing = false;
+  };
+  const setSlideDials = (v) => {
+    const s = slideNow();
+    if (syncing || !s) return;
+    const key = `${s.dataset.edk}@slide`, f = { ...frames[key] };
+    let changed = false;
+    for (const [k, [d]] of Object.entries(PER)) {
+      if ((f[k] ?? d) === v[k]) continue;
+      changed = true;
+      if (v[k] === d) delete f[k]; else f[k] = v[k];
+    }
+    if (!changed) return;
+    if (Object.keys(f).length) frames[key] = f; else delete frames[key];
+    applySlide(s); saveFrames();
+  };
+  const moveMedia = (mx, my, ms) => {
+    const s = slideNow();
+    if (syncing || !s || !partsOf(s).length) return;
+    const key = `${s.dataset.edk}@media`, f = frames[key] || {};
+    if ((f.mx || 0) === mx && (f.my || 0) === my && (f.ms || 1) === ms) return;
+    if (!mx && !my && ms === 1) delete frames[key]; else frames[key] = { mx, my, ms };
+    applyMedia(s); saveFrames(); showBox();
+  };
+  addEventListener("hashchange", syncSlide);
+  addEventListener("hashchange", () => pick(null));
+  addEventListener("resize", showBox);
+  /* The book on slide 2 leafs through the portfolio: the cover picture alone,
+     then the 29 spreads (pages 2–3 to 58–59), then the back cover (page 60)
+     alone. A step shows only once both its pages are decoded, and the next
+     step loads while it shows, so a slow connection slows the book instead
+     of flashing blank pages. It runs only while the book is on screen. */
+  const cover = document.querySelector(".book .bk > img:not(.leaf)");
+  const leafL = document.querySelector(".book .leaf.l"), leafR = document.querySelector(".book .leaf.r");
+  const BOOK_PAGES = 60;
+  const STEPS = [[], ...Array.from({ length: (BOOK_PAGES - 2) / 2 }, (_, i) => [2 + i * 2, 3 + i * 2]), [BOOK_PAGES]];
+  const pageSrc = (n) => `assets/frank/mit-pages/page-${String(n).padStart(2, "0")}.webp`;
+  const decoded = new Map();
+  const load = (n) => {
+    if (!decoded.has(n)) {
+      const im = new Image();
+      im.src = pageSrc(n);
+      decoded.set(n, im.decode().then(() => im.src, () => null));
+    }
+    return decoded.get(n);
+  };
+  const loadStep = (s) => Promise.all(STEPS[s].map(load));
+  const show = (s, srcs) => {
+    cover.hidden = s !== 0;
+    leafL.hidden = !srcs[0];
+    leafR.hidden = !srcs[1];
+    if (srcs[0]) leafL.src = srcs[0];
+    if (srcs[1]) leafR.src = srcs[1];
+  };
+  let step = 0, speed = 0, onScreen = false, run = 0, timer = 0;
+  const turn = async (r) => {
+    const next = (step + 1) % STEPS.length;
+    const srcs = await loadStep(next);
+    if (r !== run) return;
+    loadStep((next + 1) % STEPS.length);
+    if (srcs.every(Boolean)) { show(next, srcs); step = next; }
+    timer = setTimeout(() => turn(r), 1000 / speed);
+  };
+  const playBook = () => {
+    clearTimeout(timer); run++;
+    if (!speed) { step = 0; show(0, []); return; }
+    if (onScreen) { loadStep((step + 1) % STEPS.length); const r = run; timer = setTimeout(() => turn(r), 1000 / speed); }
+  };
+  if (cover) new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; playBook(); }).observe(cover.parentElement);
+  const setBookSpeed = (s) => { if (cover && s !== speed) { speed = s; playBook(); } };
+
+  const resetImage = () => {
+    if (!picked) return;
+    delete frames[picked.dataset.frame];
+    saveFrames(); location.reload();
+  };
+
+  /* Keep every slide's content inside the grid. At the chosen scale and gaps
+     a slide whose content would cross the content box (the top and bottom
+     gaps, 120px each side) gets its own --fit below 1: its content is zoomed
+     down by that much and its width narrowed by the same share, so it keeps
+     its layout, only smaller, anchored where it was (the cover stays
+     centred). Overlays placed with position:absolute are not counted; neither
+     are the tracker, the footer and the author line. */
+  const FIXED = ".trk,.foot,.me,.sign";
+  const extent = (b) => {
+    const r = b.getBoundingClientRect(), k = r.width / 1600;
+    // measured as laid out: a moved or resized picture does not refit the slide
+    const moved = [...b.querySelectorAll("[data-move], .cards3, :scope:has(>.shot.full) :is(.full,.full+.notes)")].map((e) => [e, e.style.translate, e.style.scale]);
+    moved.forEach(([e]) => { e.style.translate = "none"; e.style.scale = "none"; });
+    const slid = [...b.querySelectorAll("[data-slx]")];
+    slid.forEach((e) => { e.style.transform = e.dataset.zt || ""; });
+    let t = Infinity, bt = -Infinity, l = Infinity, rt = -Infinity;
+    for (const c of b.children) {
+      if (c.matches(FIXED)) continue;
+      const walk = (e) => {
+        const cs = getComputedStyle(e);
+        if (cs.display === "none" || cs.position === "absolute" || cs.position === "fixed") return;
+        const q = rectOf(e);
+        if (q.width && q.height) {
+          t = Math.min(t, (q.top - r.top) / k); bt = Math.max(bt, (q.bottom - r.top) / k);
+          l = Math.min(l, (q.left - r.left) / k); rt = Math.max(rt, (q.right - r.left) / k);
+        }
+        // clipped content cannot cross its box
+        if (cs.overflow !== "visible" && cs.overflow !== "clip visible") return;
+        for (const x of e.children) walk(x);
+      };
+      walk(c);
+    }
+    slid.forEach((e) => { e.style.transform = `${e.dataset.slx} ${e.dataset.zt || ""}`.trim(); });
+    moved.forEach(([e, tr, sc]) => { e.style.translate = tr; e.style.scale = sc; });
+    return { t, b: bt, l, r: rt };
+  };
+  const fitSlides = () => {
+    const gapT = parseFloat(document.body.style.getPropertyValue("--gap-t")) || 96;
+    const gapB = parseFloat(document.body.style.getPropertyValue("--gap-b")) || 120;
+    const H = 1000 - gapT - gapB, W = 1360;
+    document.querySelectorAll(".deck .s > .b").forEach((b) => {
+      const centred = b.parentElement.classList.contains("title");
+      const apply = (f) => {
+        b.style.setProperty("--fit", f);
+        const cut = W * (1 - f);
+        b.style.paddingLeft = centred && f < 1 ? `${120 + cut / 2}px` : "";
+        b.style.paddingRight = f < 1 ? `${120 + (centred ? cut / 2 : cut)}px` : "";
+        b.style.setProperty("--cut", f < 1 && !centred ? `${cut}px` : "0px");
+      };
+      apply(1);
+      let f = 1;
+      for (let n = 0; n < 6; n++) {
+        const e = extent(b);
+        if (!isFinite(e.t)) break;
+        /* a few pixels over the top or left edge are drawn on purpose: a
+           divider title pulled left by its first letter's bearing, a step
+           header lifted to the tracker. Only more than that counts. */
+        const top = gapT - e.t > 24 ? e.t : gapT, left = 120 - e.l > 24 ? e.l : 120;
+        const h = Math.max(e.b, gapT + H) - top, w = Math.max(e.r, 120 + W) - left;
+        const over = Math.min(H / h, W / w);
+        if (over >= 0.999) break;
+        f = Math.max(0.3, f * over);
+        apply(f);
+      }
+    });
+    allSlides.forEach(applyMedia);
+  };
+  let fitQueued = 0;
+  const queueFit = () => { cancelAnimationFrame(fitQueued); fitQueued = requestAnimationFrame(fitSlides); };
+  addEventListener("load", queueFit);
+  document.fonts.ready.then(queueFit);
+  document.addEventListener("input", (e) => { if (e.target.closest?.(".deck")) queueFit(); });
+  // a picture that arrives late changes its slide's height
+  document.addEventListener("load", (e) => { if (e.target.tagName === "IMG" && !e.target.classList.contains("leaf") && e.target.closest(".deck")) queueFit(); }, true);
   /* subscribed last: the first call is immediate, and the grid needs everything above */
-  dial.subscribe((v) => { setEditing(!!v.editText); document.body.dataset.lh = v.linkHover; setGrid(!!v.gridView); document.body.style.setProperty("--book-s", v.bookScale); document.body.style.setProperty("--book-x", v.bookX + "px"); document.body.style.setProperty("--book-y", v.bookY + "px"); document.body.dataset.dt = v.dividerTitle; });
+  syncSlide(); // the per-slide dials show this slide's values before they can write to it
+  dial.subscribe((v) => { setEditing(!!v.editText); setFraming(!!v.editImages); moveImage(v.imageX, v.imageY, v.imageScale, v.pictureX, v.pictureY, v.pictureScale); moveMedia(v.mediaX, v.mediaY, v.mediaScale); setSlideDials(v); setBookSpeed(v.bookSpeed); document.body.dataset.lh = v.linkHover; setGrid(!!v.gridView); document.body.style.setProperty("--book-s", v.bookScale); document.body.style.setProperty("--book-x", v.bookX + "px"); document.body.style.setProperty("--book-y", v.bookY + "px"); document.body.dataset.dt = v.dividerTitle;
+    /* the cover scale multiplies the content scale, so one dial moves every slide */
+    document.body.style.setProperty("--cz", v.contentScale); document.body.style.setProperty("--dz", v.contentScale * v.coverScale);
+    document.body.style.setProperty("--div-ls", v.dividerTracking + "em");
+    document.body.style.setProperty("--gap-t", v.topGap + "px"); document.body.style.setProperty("--gap-b", v.bottomGap + "px");
+    document.body.classList.toggle("aligning", !!v.alignGrid);
+    queueFit(); requestAnimationFrame(showBox); });
 })();
 </script>
 <script>
