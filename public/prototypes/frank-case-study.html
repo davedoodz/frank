@@ -261,6 +261,27 @@ body[data-dt="300 · huge"] .div h1{font-size:300px}
 .item.ov,.ag.ag-ic > div{background:var(--fill-2);border-radius:18px;padding:26px 26px 28px}
 .item.ov h3{font-size:30px;margin:10px 0 12px}
 .item.ov .n,.ag-ic .n{margin:0}
+/* overview: each card takes a tint that fits its content; the icon and the
+   small label take the dark shade of the same hue */
+.cols.c4 > .item.ov,.ag.ag-ic > div{background:var(--ov-fill,var(--fill-2))}
+.cols.c4 > .item.ov .ic,.ag.ag-ic > div .ic{stroke:var(--ov-ink,var(--ink))}
+.cols.c4 > .item.ov .n,.ag.ag-ic > div .n{color:var(--ov-ink,var(--ink-3))}
+/* the office: warm stone, like the buildings */
+.cols.c4 > .item.ov:nth-child(1){--ov-fill:#f3eee5;--ov-ink:#6b5432}
+/* the tools: drawing blue */
+.cols.c4 > .item.ov:nth-child(2){--ov-fill:#e7eefa;--ov-ink:#1f4f8f}
+/* my role: code violet */
+.cols.c4 > .item.ov:nth-child(3){--ov-fill:#efeafa;--ov-ink:#4a2f8c}
+/* tested with: people, warm peach */
+.cols.c4 > .item.ov:nth-child(4){--ov-fill:#fcede2;--ov-ink:#8a4312}
+/* user problem: the problem red */
+.ag.ag-ic > div:nth-child(1){--ov-fill:var(--pb-fill);--ov-ink:var(--pb-ink)}
+/* process: teal, a path through the work */
+.ag.ag-ic > div:nth-child(2){--ov-fill:#e2f2ef;--ov-ink:#155e57}
+/* trade-offs: the realization amber, weighing options */
+.ag.ag-ic > div:nth-child(3){--ov-fill:var(--rz-fill);--ov-ink:var(--rz-ink)}
+/* outcome: the brand green */
+.ag.ag-ic > div:nth-child(4){--ov-fill:var(--vert-pale);--ov-ink:var(--vert-dark)}
 
 /* big numbers */
 .nums{display:grid;gap:40px;margin-top:64px}
@@ -489,9 +510,10 @@ tr.hl td{background:var(--vert-pale)}
 .cards3 > div > *{flex:none}
 /* no tag under the cards; kept in the markup so saved text edits keep their numbers */
 .cards3 .tag{display:none}
-.cards3 svg{width:76px;height:76px;margin:4px auto 18px;stroke:var(--c-ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+/* the icon takes the free space and centres in it, between the number and the text; the text sits at the bottom */
+.cards3 svg{width:76px;height:76px;margin:auto;padding:18px 0;box-sizing:content-box;stroke:var(--c-ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
 .cards3 h3{font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-.02em;margin:0 0 12px;color:var(--ink)}
-.cards3 p{font-size:18px;line-height:1.45;color:var(--ink-2);margin:0 0 16px}
+.cards3 p{font-size:18px;line-height:1.45;color:var(--ink-2);margin:0}
 .cards3 .tag{margin-top:auto;padding:13px 0;border-radius:12px;background:var(--c-tag);color:var(--c-ink);font:500 17px/1 var(--sans);text-align:center}
 .cards3.bad{--c-fill:var(--pb-fill);--c-dot:var(--red);--c-dot-ink:#fff;--c-ink:var(--pb-ink);--c-tag:#f4d2ce}
 .cards3.good{--c-fill:var(--vert-pale);--c-dot:var(--vert);--c-dot-ink:var(--vert-dark);--c-ink:var(--vert-dark);--c-tag:var(--vert)}
