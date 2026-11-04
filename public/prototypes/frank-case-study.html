@@ -471,8 +471,9 @@ tr.hl td{background:var(--vert-pale)}
 /* a decision answering a test theme carries its number and icon */
 .st .pnum:has(.fbi){display:flex;align-items:center;gap:12px}
 .st .pnum .fbi{width:32px;height:32px;padding:7px;border-radius:8px;background:var(--vert);fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;margin:-7px 0}
-/* the feedback number is its own text block, so it can be edited */
-.st .pnum>.fbn{font-family:var(--mono);color:var(--ink);letter-spacing:.04em;margin-right:-2px}
+/* the theme word before the label is its own text block, so it can be
+   edited; it takes the label's font and colour */
+.st .pnum>.fbn{margin-right:-2px}
 /* the problem's number, big and bold like a chapter mark; its name beside it */
 .pnum{display:flex;align-items:flex-end;gap:20px}
 /* The decision numbers are hidden, not deleted: saved text edits are matched
