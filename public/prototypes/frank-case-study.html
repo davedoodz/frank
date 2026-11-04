@@ -400,8 +400,10 @@ td .who{font-family:var(--pixel);font-size:12px;letter-spacing:.09em;color:var(-
    frame height; the notes under it follow and the slide fit counts it. */
 .b:has(>.shot.full) .full{flex:none;height:var(--scr-h,445px);margin-top:auto}
 /* DialKit « screenY »: the screen and its notes move up (−) or down (+) together;
-   the slide fit ignores the move, so nothing else on the slide shifts */
-.b:has(>.shot.full) :is(.full,.full+.notes){translate:0 var(--scr-y,0px)}
+   the slide fit ignores the move, so nothing else on the slide shifts. A
+   screen the fit has narrowed is centred on the slide: it moves right by half
+   of what the fit cut, in its own zoomed units */
+.b:has(>.shot.full) :is(.full,.full+.notes){translate:calc(var(--cut, 0px) / 2 / (var(--cz, 1) * var(--fit, 1))) var(--scr-y,0px)}
 .fb3 h3{font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:20px}
 .fb3 .sum{font-size:17px;line-height:1.4;color:var(--ink-2);margin-top:6px}
 .fb3 .note{margin-top:12px;padding:14px 16px;border-radius:10px;background:var(--fill);display:grid;grid-template-columns:20px 1fr;column-gap:12px}
@@ -1477,7 +1479,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   <p class="k">Prototype 2 — C — October 27</p>
   <h2>One coordination workspace: units, plan, model and comments on one floor.</h2>
   <div class="rule"></div>
-  <div class="chap-o">
+  <div class="chap-o solo">
     <a class="live shotl" href="https://cafitte-prototype2.vercel.app/prototypes/wireframe-c3.html" target="_blank" rel="noopener"><img src="assets/frank/chap-p2-app.jpg" alt="Prototype 2 as deployed: level 5 with the units table, the 2D plan and its drawing layers, the 3D model and the comments"></a>
     <div class="chap-side">
       <p>Direction B, rebuilt on the real permit set of a 104-unit building. Selecting a unit anywhere selects it everywhere.</p>
