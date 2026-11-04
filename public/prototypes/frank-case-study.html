@@ -495,8 +495,14 @@ tr.hl td{background:var(--vert-pale)}
    follow each picture's aspect ratio, so a picture fills its column and the
    caption under it runs exactly from its left edge to its right edge. */
 .st.cmp-side{grid-template-rows:auto auto auto auto minmax(0,1fr)}
-.st.cmp-side>.pics{grid-column:2;grid-row:4/span 2;margin-top:22px;grid-template-columns:.47fr .855fr;max-width:var(--cmp-side-w,760px);justify-self:end;width:100%}
+.st.cmp-side>.pics{grid-column:2;grid-row:4/span 2;margin-top:22px;grid-template-columns:.47fr .853fr;max-width:var(--cmp-side-w,760px);justify-self:end;width:100%}
 .st.cmp-side>.pics .pic img{width:100%;height:auto;max-height:none}
+.st.cmp-side dl{grid-row:4/span 2}
+/* a slide that keeps only the user quote: the quote reads larger and sits
+   at the vertical middle of the pictures beside it */
+.st dl:has(>.said:only-child){align-self:center;margin-top:0}
+.st dl:has(>.said:only-child) .said dd q{font-size:26px;line-height:1.3}
+.st dl:has(>.said:only-child) .said dd cite{font-size:15px;margin-top:12px}
 .st .pnum{display:block}
 .st .pnum>span{display:block;font-family:var(--pixel);font-size:14px;font-weight:400;letter-spacing:.09em;line-height:inherit;text-transform:uppercase;color:var(--ink-3)}
 .st .pnum .k{font-weight:400}
