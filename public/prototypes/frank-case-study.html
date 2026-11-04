@@ -473,6 +473,17 @@ tr.hl td{background:var(--vert-pale)}
 .st h2{margin-top:18px}
 /* the screenshots take what the title leaves: the image row shrinks to fit */
 .st>.pics{grid-column:2;grid-row:4;margin-top:22px;min-height:0}
+/* the seven trade sheets as an exploded axonometric: one square card per
+   sheet, the architecture at the bottom, each trade laid over it, its icon and name
+   along the front edge that stays in view. Placed
+   absolutely, so the slide fit does not count it */
+.st>.axo{grid-column:2;grid-row:4;position:relative}
+.axo>div{position:absolute;left:50%;top:50%;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:16px;
+  background:var(--fill-2);box-shadow:0 0 0 1px var(--line);display:flex;align-items:flex-end;gap:10px;padding:16px 18px;
+  z-index:var(--i);transform:translateY(calc((3 - var(--i)) * 62px - 30px)) rotateX(58deg) rotateZ(-45deg)}
+.axo>div:first-child{background:var(--vert-pale)}
+.axo svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.axo span{font-size:18px;line-height:24px;color:var(--ink)}
 .st>.pics.cmp:not(.elev){grid-template-rows:minmax(0,max-content) auto}
 .st>.pics.cmp .pic>a{min-height:0}
 .st>.pics.cmp:not(.elev) .pic img{max-height:100%}
@@ -1418,6 +1429,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
         <div class="won"><dt class="k"><svg class="sti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Decision</dt><dd>Prototype 2 lays the surveyor's and engineers' sheets over the architecture, floor by floor, and marks where they clash.</dd></div>
       </dl>
     </div>
+    <div class="axo" aria-label="The seven trade sheets, laid over each other"><div style="--i:0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></svg><span>Architecte</span></div><div style="--i:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg><span>Arpenteur</span></div><div style="--i:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z"/><path d="M7 16v6"/><path d="M13 19v3"/><path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5"/></svg><span>Paysage</span></div><div style="--i:3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"/></svg><span>Électricité</span></div><div style="--i:4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0"/></svg><span>Drainage</span></div><div style="--i:5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg><span>Distribution</span></div><div style="--i:6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618l1.45-5.412Z"/><path d="M12 12v.01"/></svg><span>Ventilation</span></div></div>
   </div>
 </div>
 </section>
