@@ -797,9 +797,11 @@ a.dep:hover{box-shadow:0 0 0 2px var(--vert)}
 /* four crops of one screen side by side, each at its own height: the units
    table, the plan, the model, a pinned comment over the comments pane */
 /* column widths follow each crop's aspect ratio so the four end at one height */
-.lens4{display:grid;grid-template-columns:.617fr .695fr .624fr .545fr;gap:24px;margin:28px auto 0;width:100%;max-width:1290px;align-items:start}
+.lens4{display:grid;grid-template-columns:.617fr .695fr .624fr .545fr;gap:24px;margin:28px auto 0;width:100%;max-width:1140px;align-items:start}
 .lens4 .col{display:flex;flex-direction:column;gap:16px}
 .lens4 .shot img{width:100%;height:auto;display:block}
+/* one label per column, on a second grid row, centred under its crop */
+.lens4 .lens-cap{text-align:center;margin-top:-6px}
 /* under a full screenshot the notes keep one height, so the three points sit
    at the same place on every slide; a longer note grows the row instead of
    spilling over the footer */
@@ -1531,6 +1533,10 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
       <div class="shot"><img src="assets/frank/p2-col-pin.jpg" alt="A comment pinned on the plan: « Le dégagement devant la port… »"></div>
       <div class="shot"><img src="assets/frank/p2-col-comments.jpg" alt="The comments pane: three notes on level 5, each tied to the unit plan"></div>
     </div>
+    <p class="k lens-cap">Datasheet</p>
+    <p class="k lens-cap">Plans</p>
+    <p class="k lens-cap">Model</p>
+    <p class="k lens-cap">Comments</p>
   </div>
 </div>
 </section>
