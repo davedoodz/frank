@@ -413,12 +413,14 @@ td .who{font-family:var(--pixel);font-size:12px;letter-spacing:.09em;color:var(-
 .rq svg{width:30px;height:30px;padding:6px;border-radius:7px;background:var(--vert);fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .rq span{font-size:15px;color:var(--ink);line-height:1.3}
 .rq b{font-family:var(--mono);font-weight:500;font-size:16px;color:var(--ink)}
-/* on a decision slide the asks stand in the right column, one per row, large */
-.st>.rq{grid-column:2;grid-row:4;align-self:start;margin-top:22px;grid-template-columns:1fr;gap:12px}
-.st>.rq li{grid-template-columns:48px 1fr auto;column-gap:18px;padding:14px 22px 14px 14px;border-radius:14px}
-.st>.rq svg{width:48px;height:48px;padding:11px;border-radius:11px}
-.st>.rq span{font-size:23px}
-.st>.rq b{font-size:24px}
+/* the asks one per row, large: building code first, keeping on rails last */
+.rq.big{grid-template-columns:1fr;gap:12px}
+.rq.big li{grid-template-columns:48px 1fr auto;column-gap:18px;padding:14px 22px 14px 14px;border-radius:14px}
+.rq.big li:nth-child(2){order:-1}
+.rq.big li:nth-child(5){order:1}
+.rq.big svg{width:48px;height:48px;padding:11px;border-radius:11px}
+.rq.big span{font-size:23px}
+.rq.big b{font-size:24px}
 .fb3 .said{font-size:17px;line-height:1.4;color:var(--ink)}
 .fb3 .said .who{font-family:var(--pixel);font-size:12px;letter-spacing:.09em;color:var(--ink-3);margin-left:6px;white-space:nowrap}
 .fb3 .chg{font-size:16px;line-height:1.45;color:var(--ink-3);margin-top:6px}
@@ -1386,6 +1388,15 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
       <div class="rule"></div>
       <p class="lede" style="font-size:21px">I wrote down every ask in plain words: what they do by hand today, what the tool should do instead, and what that looks like on screen. Then I ranked them with Guy and Benoît: 9 high, 9 medium, 2 low.</p>
       <div class="links" style="margin-top:28px"><a href="interview-features.html" target="_blank" rel="noopener">The user requests <span class="mono">/prototypes/interview-features.html</span><svg viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></div>
+      <!-- saved text edits follow the markup order, so the rows are reordered with CSS order -->
+      <ul class="rq big">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M16 14v4"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg><span>Manually counting in drawings</span><b>3</b></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.920 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg><span>Zoning and building code</span><b>6</b></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>Changes and their reasons</span><b>3</b></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg><span>Conflicts in drawings</span><b>3</b></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg><span>Keeping the project on rails</span><b>2</b></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg><span>Sharing to other collaborators</span><b>3</b></li>
+      </ul>
     </div>
     <div class="live fit"><iframe src="interview-features.html" title="The twenty user requests, as a page you can sort and re-rank" loading="lazy"></iframe></div>
   </div>
@@ -1407,14 +1418,6 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
         <div class="won"><dt class="k"><svg class="sti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Decision</dt><dd>Prototype 2 lays the surveyor's and engineers' sheets over the architecture, floor by floor, and marks where they clash.</dd></div>
       </dl>
     </div>
-    <ul class="rq">
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M16 14v4"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg><span>Manually counting in drawings</span><b>3</b></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.920 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg><span>Zoning and building code</span><b>6</b></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>Changes and their reasons</span><b>3</b></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg><span>Conflicts in drawings</span><b>3</b></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg><span>Keeping the project on rails</span><b>2</b></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg><span>Sharing to other collaborators</span><b>3</b></li>
-    </ul>
   </div>
 </div>
 </section>
