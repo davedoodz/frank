@@ -715,7 +715,7 @@ a.dep:hover{box-shadow:0 0 0 2px var(--vert)}
    slide needs no fit and stays centred. The side's other blocks stay in the
    markup so saved text edits keep their numbers */
 .chap-o.solo{display:flex;flex-direction:column;align-items:center;gap:22px}
-.chap-o.solo .live{flex:1 1 0;min-height:0;height:auto;width:auto;max-width:100%;aspect-ratio:896/560}
+.chap-o.solo :is(.live,.shot){flex:1 1 0;min-height:0;height:auto;width:auto;max-width:100%;aspect-ratio:896/560}
 .chap-o.solo .chap-side > :not(.links){display:none}
 .chap-o.solo .chap-side .links{margin-top:0;align-items:center}
 .plist .n{font-family:var(--pixel);font-size:13px;color:var(--ink-3);letter-spacing:.09em;margin-right:12px}
@@ -1690,7 +1690,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   <p class="k">Prototype 3 — Frank — October 29</p>
   <h2>Frank: every note from the second test, answered on the same screen.</h2>
   <div class="rule"></div>
-  <div class="chap-o">
+  <div class="chap-o solo">
     <a class="shot dep" href="https://hey-its-frank.vercel.app/" target="_blank" rel="noopener" title="Open Frank — hey-its-frank.vercel.app"><img src="assets/frank/dep-p3-frank.jpg" alt="Frank as deployed: floor 5 with units, plan, layers, the 3D model and comments"></a>
     <div class="chap-side">
       <p>Frank keeps C’s single floor and fixes how it is used day to day: quantities where the units are, a schedule across projects, comments that know who can read them, and panes that never crop a number.</p>
