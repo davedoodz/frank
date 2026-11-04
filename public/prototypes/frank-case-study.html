@@ -503,9 +503,8 @@ tr.hl td{background:var(--vert-pale)}
 .st dl .pb .sti,.st dl .rz .sti,.st dl .won .sti{stroke:currentColor}
 
 /* Problem and solution: three tall cards, left, centre and right. Both slides
-   share one structure and reserve two lines for the title, so paging from
-   the problems to the solutions keeps every card, icon and line in place. */
-.duo .b > h2{min-height:2lh}
+   share one structure and both titles are one line, so paging from the
+   problems to the solutions keeps every card, icon and line in place. */
 /* DialKit « cardGap / cardY / cardWidth », per slide. The row is always
    centred on the page, so there is no Card X */
 .cards3{display:flex;justify-content:center;gap:var(--card-gap,94px);margin-top:44px;min-height:0;translate:0 var(--card-y,41px)}
@@ -2566,6 +2565,32 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
     mediaX: [0, -600, 600, 1],
     mediaY: [0, -400, 400, 1],
     mediaScale: [1, 0.3, 2.5, 0.01],
+    /* named parts that repeat across the deck, each moved and sized on its own,
+       per slide, from its top left corner: px, px, ×. A slide without that part
+       ignores its three dials. */
+    slideElements: {
+      _collapsed: true,
+      /* the Before picture of a before / after pair */
+      beforePictureX: [0, -600, 600, 1],
+      beforePictureY: [0, -400, 400, 1],
+      beforePictureScale: [1, 0.3, 2.5, 0.01],
+      /* the After picture of a before / after pair */
+      afterPictureX: [0, -600, 600, 1],
+      afterPictureY: [0, -400, 400, 1],
+      afterPictureScale: [1, 0.3, 2.5, 0.01],
+      /* a single Tested or Explored picture beside the feedback text */
+      testedPictureX: [0, -600, 600, 1],
+      testedPictureY: [0, -400, 400, 1],
+      testedPictureScale: [1, 0.3, 2.5, 0.01],
+      /* the live interview page on Feedback 1 */
+      interviewPageX: [0, -600, 600, 1],
+      interviewPageY: [0, -400, 400, 1],
+      interviewPageScale: [1, 0.3, 2.5, 0.01],
+      /* the text beside a prototype's screen: summary, problems raised, link */
+      prototypeTextX: [0, -600, 600, 1],
+      prototypeTextY: [0, -400, 400, 1],
+      prototypeTextScale: [1, 0.3, 2.5, 0.01],
+    },
     resetImage: { type: "action", label: "Reset this image" },
     resetSlide: { type: "action", label: "Reset this slide" },
     resetAll: { type: "action", label: "Reset all edits" },
@@ -2878,7 +2903,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
     if (Math.round(cx) === x && Math.round(cy) === y && (f.s || 1) === s
       && (f.mx || 0) === mx && (f.my || 0) === my && (f.ms || 1) === ms) return;
     frames[picked.dataset.frame] = { ...f, x, y, s, mx, my, ms };
-    applyFrame(picked); saveFrames(); showBox();
+    applyFrame(picked); saveFrames(); showBox(); syncEls();
   };
   /* Media X / Y / Scale, one setting per slide: the slide's pictures, screens
      and live pages beside the text move and grow as one group from its top
@@ -2945,6 +2970,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
     // no picture is picked on a new slide: the picture dials rest at neutral
     dial.setValue("imageX", 50); dial.setValue("imageY", 50); dial.setValue("imageScale", 1);
     dial.setValue("pictureX", 0); dial.setValue("pictureY", 0); dial.setValue("pictureScale", 1);
+    syncEls();
     syncing = false;
   };
   const setSlideDials = (v) => {
@@ -2968,6 +2994,83 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
     if ((f.mx || 0) === mx && (f.my || 0) === my && (f.ms || 1) === ms) return;
     if (!mx && !my && ms === 1) delete frames[key]; else frames[key] = { mx, my, ms };
     applyMedia(s); saveFrames(); showBox();
+  };
+  /* Slide Elements: named X / Y / Scale for parts that repeat across the deck.
+     A picture's values are its own Picture X / Y / Scale, so both sets of dials
+     show and move the same figure. The other parts are kept per slide as
+     `<slide>@el`. A dial acts only when its own value changes, so moving the
+     picked picture never sends these stale values back. */
+  const ELS = {
+    beforePicture: ".pics.cmp:not(.solo) > figure.pic:nth-of-type(1)",
+    afterPicture: ".pics.cmp:not(.solo) > figure.pic:nth-of-type(2)",
+    testedPicture: ".pics.cmp.solo > figure.pic",
+    interviewPage: ".live.fit",
+    prototypeText: ".chap-side",
+  };
+  const elOf = (s, k) => s.querySelector(`.b ${ELS[k]}`);
+  const elImg = (e) => e.querySelector("img[data-frame], video[data-frame]");
+  const elGet = (s, k) => {
+    const e = elOf(s, k), m = e && elImg(e);
+    const f = !e ? {} : m ? frames[m.dataset.frame] || {} : (frames[`${s.dataset.edk}@el`] || {})[k] || {};
+    return [f.mx || 0, f.my || 0, f.ms || 1];
+  };
+  const applyEls = (s) => {
+    const st = frames[`${s.dataset.edk}@el`] || {};
+    for (const k of Object.keys(ELS)) {
+      const e = elOf(s, k);
+      if (!e || elImg(e)) continue;
+      const f = st[k];
+      if (f) {
+        Object.assign(e.style, { translate: `${f.mx}px ${f.my}px`, scale: `${f.ms}`, transformOrigin: "0 0" });
+        e.dataset.move = "";
+      } else if (e.dataset.move != null) {
+        Object.assign(e.style, { translate: "", scale: "", transformOrigin: "" });
+        delete e.dataset.move;
+      }
+    }
+  };
+  allSlides.forEach(applyEls);
+  let lastEls = {};
+  const syncEls = () => {
+    const s = slideNow();
+    if (!s) return;
+    const was = syncing;
+    syncing = true;
+    for (const k of Object.keys(ELS)) {
+      const [x, y, sc] = elGet(s, k);
+      lastEls[k + "X"] = x; lastEls[k + "Y"] = y; lastEls[k + "Scale"] = sc;
+      dial.setValue(`slideElements.${k}X`, x); dial.setValue(`slideElements.${k}Y`, y); dial.setValue(`slideElements.${k}Scale`, sc);
+    }
+    syncing = was;
+  };
+  const setEls = (E) => {
+    const s = slideNow();
+    if (syncing || !s || !E) return;
+    let dirty = false;
+    for (const k of Object.keys(ELS)) {
+      const x = E[k + "X"], y = E[k + "Y"], sc = E[k + "Scale"];
+      if (lastEls[k + "X"] === x && lastEls[k + "Y"] === y && lastEls[k + "Scale"] === sc) continue;
+      lastEls[k + "X"] = x; lastEls[k + "Y"] = y; lastEls[k + "Scale"] = sc;
+      const e = elOf(s, k);
+      if (!e) continue;
+      dirty = true;
+      const m = elImg(e);
+      if (m) {
+        frames[m.dataset.frame] = { ...frames[m.dataset.frame], mx: x, my: y, ms: sc };
+        applyFrame(m);
+        if (m === picked) {
+          syncing = true;
+          dial.setValue("pictureX", x); dial.setValue("pictureY", y); dial.setValue("pictureScale", sc);
+          syncing = false;
+        }
+      } else {
+        const key = `${s.dataset.edk}@el`, st = { ...frames[key] };
+        if (!x && !y && sc === 1) delete st[k]; else st[k] = { mx: x, my: y, ms: sc };
+        if (Object.keys(st).length) frames[key] = st; else delete frames[key];
+        applyEls(s);
+      }
+    }
+    if (dirty) { saveFrames(); showBox(); }
   };
   addEventListener("hashchange", syncSlide);
   addEventListener("hashchange", () => pick(null));
@@ -3099,7 +3202,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   document.addEventListener("load", (e) => { if (e.target.tagName === "IMG" && !e.target.classList.contains("leaf") && e.target.closest(".deck")) queueFit(); }, true);
   /* subscribed last: the first call is immediate, and the grid needs everything above */
   syncSlide(); // the per-slide dials show this slide's values before they can write to it
-  dial.subscribe((v) => { setEditing(!!v.editText); setFraming(!!v.editImages); moveImage(v.imageX, v.imageY, v.imageScale, v.pictureX, v.pictureY, v.pictureScale); moveMedia(v.mediaX, v.mediaY, v.mediaScale); setSlideDials(v); setBookSpeed(v.bookSpeed); document.body.dataset.lh = v.linkHover; setGrid(!!v.gridView); document.body.style.setProperty("--book-s", v.bookScale); document.body.style.setProperty("--book-x", v.bookX + "px"); document.body.style.setProperty("--book-y", v.bookY + "px"); document.body.dataset.dt = v.dividerTitle;
+  dial.subscribe((v) => { setEditing(!!v.editText); setFraming(!!v.editImages); moveImage(v.imageX, v.imageY, v.imageScale, v.pictureX, v.pictureY, v.pictureScale); moveMedia(v.mediaX, v.mediaY, v.mediaScale); setEls(v.slideElements); setSlideDials(v); setBookSpeed(v.bookSpeed); document.body.dataset.lh = v.linkHover; setGrid(!!v.gridView); document.body.style.setProperty("--book-s", v.bookScale); document.body.style.setProperty("--book-x", v.bookX + "px"); document.body.style.setProperty("--book-y", v.bookY + "px"); document.body.dataset.dt = v.dividerTitle;
     /* the cover scale multiplies the content scale, so one dial moves every slide */
     document.body.style.setProperty("--cz", v.contentScale); document.body.style.setProperty("--dz", v.contentScale * v.coverScale);
     document.body.style.setProperty("--div-ls", v.dividerTracking + "em");
