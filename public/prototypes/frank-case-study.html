@@ -688,6 +688,14 @@ a.dep:hover{box-shadow:0 0 0 2px var(--vert)}
 .chaps .set{margin-bottom:16px}
 .plist{display:grid;grid-template-columns:repeat(4,1fr);gap:0 28px;margin-top:44px}
 .plist div{font-size:20px;padding:14px 0;color:var(--ink)}
+/* a chapter slide with only its screen and its link: both centred, the link
+   under the screen. The screen takes the height left under the header, so the
+   slide needs no fit and stays centred. The side's other blocks stay in the
+   markup so saved text edits keep their numbers */
+.chap-o.solo{display:flex;flex-direction:column;align-items:center;gap:22px}
+.chap-o.solo .live{flex:1 1 0;min-height:0;height:auto;width:auto;max-width:100%;aspect-ratio:896/560}
+.chap-o.solo .chap-side > :not(.links){display:none}
+.chap-o.solo .chap-side .links{margin-top:0;align-items:center}
 .plist .n{font-family:var(--pixel);font-size:13px;color:var(--ink-3);letter-spacing:.09em;margin-right:12px}
 
 /* tiny drawing of the problem */
@@ -1300,7 +1308,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   <p class="k">Prototype 1 — A and B — October 25</p>
   <h2>Two directions, put in front of the users side by side.</h2>
   <div class="rule"></div>
-  <div class="chap-o">
+  <div class="chap-o solo">
     <a class="live shotl" href="https://cafitte-prototype1.vercel.app/prototypes/plateforme-b.html" target="_blank" rel="noopener"><img src="assets/frank/chap-p1-app.jpg" alt="Prototype 1, direction B as deployed: the unit list, the floor plan, the SketchUp massing and unit NO. 9 with its opening to coordinate"></a>
     <div class="chap-side">
       <p>A asked whether one project overview makes information and revisions easier to find. B asked whether connecting the AutoCAD plans to the SketchUp model cuts manual coordination. The interviews on October 26 chose B, but not for the sync. What they wanted from it was a record of every change and who asked for it.</p>
