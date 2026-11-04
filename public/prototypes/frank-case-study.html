@@ -491,9 +491,12 @@ tr.hl td{background:var(--vert-pale)}
 .st>.pics.cmp:not(.elev){grid-template-rows:minmax(0,max-content) auto}
 .st>.pics.cmp .pic>a{min-height:0}
 .st>.pics.cmp:not(.elev) .pic img{max-height:100%}
-/* quote only, the before/after pair centred under it across the full width */
-.st.cmp-below{grid-template-rows:auto auto auto auto minmax(0,1fr)}
-.st.cmp-below>.pics{grid-column:1/-1;grid-row:5;justify-self:center;width:min(100%,980px);margin-top:36px}
+/* quote on the left, the before/after pair large on the right. Column widths
+   follow each picture's aspect ratio, so a picture fills its column and the
+   caption under it runs exactly from its left edge to its right edge. */
+.st.cmp-side{grid-template-rows:auto auto auto auto minmax(0,1fr)}
+.st.cmp-side>.pics{grid-column:2;grid-row:4/span 2;margin-top:22px;grid-template-columns:.47fr .855fr;max-width:var(--cmp-side-w,760px);justify-self:end;width:100%}
+.st.cmp-side>.pics .pic img{width:100%;height:auto;max-height:none}
 .st .pnum{display:block}
 .st .pnum>span{display:block;font-family:var(--pixel);font-size:14px;font-weight:400;letter-spacing:.09em;line-height:inherit;text-transform:uppercase;color:var(--ink-3)}
 .st .pnum .k{font-weight:400}
@@ -1818,7 +1821,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
 <section class="s" data-sec="Process — Prototype 3">
 <div class="b">
   <svg class="ic tag" viewBox="0 0 24 24" role="img" aria-label="Totals"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M16 14v4"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
-  <div class="st cmp-below">
+  <div class="st cmp-side">
     <div class="st-t">
       <div class="pnum"><b>07</b><span><span class="k">The work around the drawing</span>Quantities</span></div>
       <h2>Quantities lived on another screen, and every unit was listed twice.</h2>
@@ -1827,7 +1830,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
         <div class="said"><dt class="k">They said</dt><dd><q>Show the 3½ / 4½ / 5½ mix and the total net area. Quantities per façade beat totals.</q><cite>Benoît — test of prototype 2, Oct 28</cite></dd></div>
       </dl>
     </div>
-    <div class="pics cmp" style="grid-template-columns:1fr 1.65fr">
+    <div class="pics cmp">
       <figure class="pic"><a href="https://cafitte-prototype2.vercel.app/prototypes/wireframe-c3.html" target="_blank" rel="noopener"><img src="assets/frank/cmp/p2-quant.jpg" alt="Prototype 2: The area table, then the unit's openings listed again below"></a>
         <figcaption><span class="ba">Before</span><a href="https://cafitte-prototype2.vercel.app/prototypes/wireframe-c3.html" target="_blank" rel="noopener">Prototype 2</a> — The area table, then the unit's openings listed again below</figcaption></figure>
       <figure class="pic"><a href="https://hey-its-frank.vercel.app/" target="_blank" rel="noopener"><img src="assets/frank/cmp/p3-quant.jpg" alt="Prototype 3: The mix bar above, a Superficies / Ouvertures switch, and the same three colours on the plan"></a>
@@ -1848,9 +1851,6 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
       <div class="rule"></div>
       <dl>
         <div class="said"><dt class="k">They said</dt><dd><q>Clicking a calendar date should show the project information. Use red and orange for priority, not green.</q><cite>Guy — test of prototype 2, Oct 28</cite></dd></div>
-        <div class="pb"><dt class="k"><svg class="sti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>Problem</dt><dd>Échéancier sat among one project's tabs, and its month grid only answered « when is it due ».</dd></div>
-        <div class="rz"><dt class="k"><svg class="sti" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Realization</dt><dd>Six calendars judged on four questions: what is due, what is late, what is mine, how long until filing. And a week of work crosses four projects, so the schedule cannot live inside one.</dd></div>
-        <div class="won"><dt class="k"><svg class="sti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Decision</dt><dd>Échéancier sits top right on every screen: a calendar and one to-do list grouped by day. Each task belongs to one of four people and points at its article. Red only for what is late.</dd></div>
       </dl>
     </div>
     <div class="pics cmp">
