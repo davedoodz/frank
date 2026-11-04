@@ -419,6 +419,8 @@ td .who{font-family:var(--pixel);font-size:12px;letter-spacing:.09em;color:var(-
 .rq b{font-family:var(--mono);font-weight:500;font-size:16px;color:var(--ink)}
 /* the asks one per row, large: building code first, keeping on rails last */
 .rq.big{grid-template-columns:1fr;gap:12px}
+/* two notes set as grey tiles, like the request rows */
+.cols.boxed > .item{padding:16px 22px 18px;border-radius:14px;background:var(--fill)}
 .rq.big li{grid-template-columns:48px 1fr auto;column-gap:18px;padding:14px 22px 14px 14px;border-radius:14px}
 .rq.big li:nth-child(2){order:-1}
 .rq.big li:nth-child(5){order:1}
@@ -2127,7 +2129,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
     <div><svg class="nic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg><b>3</b><span>prototypes in six days, two tested with the users</span></div>
     <div><svg class="nic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><b>2</b><span>testers. One office. Results are theirs, not a market's.</span></div>
   </div>
-  <div class="cols c2" style="margin-top:72px">
+  <div class="cols c2 boxed" style="margin-top:40px">
     <div class="item bar-top"><span class="n"><svg class="nil" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg>REAL</span><p>Plans, model and engineering sheets of one real project. Area tables, conflicts, façade quantities, codes, comments, schedule. Project names anonymised.</p></div>
     <div class="item bar-top"><span class="n"><svg class="nil" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>SIMULATED</span><p>AutoCAD and SketchUp. Their screens are web pages in host chrome, labelled “simulated”. Writes to drawings are proposals only.</p></div>
   </div>
