@@ -778,6 +778,12 @@ a.dep:hover{box-shadow:0 0 0 2px var(--vert)}
 /* DialKit « screenPan »: 0 % shows the top of the screenshot, 100 % its bottom */
 .full img{width:100%;height:100%;object-fit:cover;object-position:0 var(--scr-pan,0%)}
 .notes{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:26px}
+/* four crops of one screen side by side, each at its own height: the plan,
+   the model, a pinned comment over the comments pane, the units table */
+/* column widths follow each crop's aspect ratio so the four end at one height */
+.lens4{display:grid;grid-template-columns:.695fr .624fr .545fr .617fr;gap:24px;margin:28px auto 0;width:100%;max-width:1290px;align-items:start}
+.lens4 .col{display:flex;flex-direction:column;gap:16px}
+.lens4 .shot img{width:100%;height:auto;display:block}
 /* under a full screenshot the notes keep one height, so the three points sit
    at the same place on every slide; a longer note grows the row instead of
    spilling over the footer */
@@ -1509,15 +1515,14 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   <p class="k">Prototype 02</p>
   <h2>The one workspace, up close.</h2>
   <div class="rule"></div>
-  <div class="upc">
-    <figure class="w"><div class="shot"><img src="assets/frank/p2-zoom-floors.jpg" alt="Prototype 2 level bar: whole building, two basements, levels 1 to 8 and the roof, level 5 selected"></div>
-      <figcaption><span class="mn">1</span><b>Eight real floors.</b>Basement to roof, one tab per level of the permit set.</figcaption></figure>
-    <figure><div class="shot"><img src="assets/frank/p2-zoom-units.jpg" alt="Units table of level 5 with unit 501 selected"></div>
-      <figcaption><span class="mn">2</span><b>Select a unit once.</b>501 picked in the table…</figcaption></figure>
-    <figure><div class="shot"><img src="assets/frank/p2-zoom-layers.jpg" alt="The level 5 plan with unit 501 tagged and the engineers' drawings as layer tiles"></div>
-      <figcaption><span class="mn">3</span><b>The engineers' drawings as layers.</b>…is 501 on the plan, under surveyor, landscape, electrical and drainage.</figcaption></figure>
-    <figure><div class="shot"><img src="assets/frank/p2-zoom-model.jpg" alt="The SketchUp model of the building with unit 501 labelled on level 5"></div>
-      <figcaption><span class="mn">4</span><b>The SketchUp model.</b>…and 501 on the building, its windows in green.</figcaption></figure>
+  <div class="lens4">
+    <div class="shot"><img src="assets/frank/p2-col-plan.jpg" alt="Prototype 2, the 2D plan of level 5: unit 501 tagged, the architecture sheet's card open, the engineers' drawings as layer tiles"></div>
+    <div class="shot"><img src="assets/frank/p2-col-model.jpg" alt="Prototype 2, the SketchUp model: unit 501 labelled on the building, its windows in green"></div>
+    <div class="col">
+      <div class="shot"><img src="assets/frank/p2-col-pin.jpg" alt="A comment pinned on the plan: « Le dégagement devant la port… »"></div>
+      <div class="shot"><img src="assets/frank/p2-col-comments.jpg" alt="The comments pane: three notes on level 5, each tied to the unit plan"></div>
+    </div>
+    <div class="shot"><img src="assets/frank/p2-col-table.jpg" alt="The units table of level 5 with unit 501 selected, net, circulation and gross areas below"></div>
   </div>
 </div>
 </section>
