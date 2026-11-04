@@ -396,8 +396,9 @@ td .who{font-family:var(--pixel);font-size:12px;letter-spacing:.09em;color:var(-
 .b>.tag{flex:none;align-self:flex-start;margin:-74px 0 18px}
 /* a full screenshot keeps one frame size on every slide, pinned with its
    notes to the bottom: a one-line headline leaves air above, never a
-   stretched, cropped screen */
-.b:has(>.shot.full) .full{flex:none;height:445px;margin-top:auto}
+   stretched, cropped screen. DialKit « screenHeight » sets this slide's
+   frame height; the notes under it follow and the slide fit counts it. */
+.b:has(>.shot.full) .full{flex:none;height:var(--scr-h,445px);margin-top:auto}
 /* DialKit « screenY »: the screen and its notes move up (−) or down (+) together;
    the slide fit ignores the move, so nothing else on the slide shifts */
 .b:has(>.shot.full) :is(.full,.full+.notes){translate:0 var(--scr-y,0px)}
@@ -753,11 +754,13 @@ a.dep:hover{box-shadow:0 0 0 2px var(--vert)}
 
 /* outcome screens */
 .full{margin-top:36px;flex:1;min-height:0}
-.full img{width:100%;height:100%;object-fit:cover;object-position:top left}
+/* DialKit « screenPan »: 0 % shows the top of the screenshot, 100 % its bottom */
+.full img{width:100%;height:100%;object-fit:cover;object-position:0 var(--scr-pan,0%)}
 .notes{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:26px}
 /* under a full screenshot the notes keep one height, so the three points sit
-   at the same place on every slide whatever their length */
-.full+.notes{height:108px;flex:none;align-items:start}
+   at the same place on every slide; a longer note grows the row instead of
+   spilling over the footer */
+.full+.notes{min-height:108px;flex:none;align-items:start}
 .notes p{font-size:16.5px;position:relative;padding-left:40px}
 .notes b{display:block;margin-bottom:4px}
 /* the seven trade sheets under note 1: a square card each, its icon and its
@@ -1409,8 +1412,6 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
     <div class="pics cmp stack">
       <figure class="pic"><a href="https://cafitte-prototype1.vercel.app/prototypes/plateforme-b.html" target="_blank" rel="noopener"><img src="assets/frank/p1-plateforme-b-full.jpg" alt="Prototype 1, direction B: the architect's plan beside the SketchUp model, with the gap between them measured"></a>
         <figcaption><span class="ba">Before</span><a href="https://cafitte-prototype1.vercel.app/prototypes/plateforme-b.html" target="_blank" rel="noopener">Prototype 1</a> — The plan against the model</figcaption></figure>
-      <figure class="pic"><a href="https://cafitte-prototype2.vercel.app/prototypes/wireframe-c3.html" target="_blank" rel="noopener"><img src="assets/frank/p2-calques.jpg" alt="Prototype 2, level 5: the surveyor, electrical, drainage and distribution sheets laid over the architecture, with the units they clash on marked in red"></a>
-        <figcaption><span class="ba">After</span><a href="https://cafitte-prototype2.vercel.app/prototypes/wireframe-c3.html" target="_blank" rel="noopener">Prototype 2</a> — The engineers' sheets over the architecture, clashes in red</figcaption></figure>
     </div>
   </div>
 </div>
@@ -2341,27 +2342,6 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   fit();
   addEventListener("resize", fit);
 
-  // Markers are authored in screenshot coordinates (--x/--y, percent of the JPEG).
-  // The shots are object-fit:cover and crop at the bottom, so the percentages are
-  // re-projected onto the rendered frame here instead of being taken as box percentages.
-  const placeMarks = () => {
-    document.querySelectorAll(".shot").forEach((shot) => {
-      const marks = shot.querySelectorAll(".mk");
-      if (!marks.length) return;
-      const img = shot.querySelector("img");
-      if (!img.naturalWidth) return;
-      const s = Math.max(shot.offsetWidth / img.naturalWidth, shot.offsetHeight / img.naturalHeight);
-      const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
-      marks.forEach((m) => {
-        const st = getComputedStyle(m);
-        m.style.left = `${dw * parseFloat(st.getPropertyValue("--x")) / 100}px`;
-        m.style.top = `${dh * parseFloat(st.getPropertyValue("--y")) / 100}px`;
-      });
-    });
-  };
-  placeMarks();
-  addEventListener("load", placeMarks);
-
   let cur = Math.min(N - 1, Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1));
   const show = (i) => {
     cur = Math.min(N - 1, Math.max(0, i));
@@ -2647,6 +2627,9 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
     statWord: [56, 24, 120, 1],
     /* prototype 3 screens: moves each full screenshot and its three notes, in px; + is down */
     screenY: [0, -300, 300, 1],
+    /* this slide's full screenshot: its frame height in px (the notes follow), and how far down the picture shows, 0 = top, 100 = bottom */
+    screenHeight: [445, 250, 800, 1],
+    screenPan: [0, 0, 100, 0.5],
     /* problem and solution slides: the three cards, always centred on the page: gap, vertical offset, width in px */
     cardGap: [94, 0, 400, 1],
     cardY: [41, -300, 300, 1],
@@ -2902,25 +2885,33 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
     document.body.classList.toggle("framing", on);
     if (!on) pick(null);
   };
-  /* Screen markers (DialKit « moveMarkers »). The circled 1, 2, 3 on a
-     screenshot are dragged to a new place. Like the authored --x / --y, the
-     place is a percent of the JPEG, re-projected onto the cropped frame, and
-     kept per slide and marker in the frames store, so Reset this slide and
-     Reset all edits bring the file's places back. */
+  /* Screen markers. Each is authored in screenshot coordinates (--x / --y,
+     percent of the JPEG). The shots are object-fit:cover and pan vertically
+     (« screenPan »), so the percentages are re-projected onto the rendered
+     frame instead of being taken as box percentages. With DialKit
+     « moveMarkers » on, a marker is dragged to a new place, kept per slide
+     and marker in the frames store, so Reset this slide and Reset all edits
+     bring the file's places back. */
   const markGeom = (shot) => {
     const img = shot.querySelector("img");
     const s = Math.max(shot.offsetWidth / img.naturalWidth, shot.offsetHeight / img.naturalHeight);
-    return { dw: img.naturalWidth * s, dh: img.naturalHeight * s };
+    const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+    const pan = parseFloat(getComputedStyle(shot).getPropertyValue("--scr-pan")) || 0;
+    return { dw, dh, oy: (dh - shot.offsetHeight) * pan / 100 };
   };
   const setMark = (m, x, y) => {
     m.style.setProperty("--x", `${x}%`);
     m.style.setProperty("--y", `${y}%`);
-    const img = m.parentElement.querySelector("img");
-    if (!img?.naturalWidth) return; // the deck places it once the picture loads
-    const { dw, dh } = markGeom(m.parentElement);
-    m.style.left = `${dw * x / 100}px`;
-    m.style.top = `${dh * y / 100}px`;
+    placeMark(m);
   };
+  const placeMark = (m) => {
+    const shot = m.parentElement;
+    if (!shot.querySelector("img")?.naturalWidth) return; // placed again once the picture loads
+    const { dw, dh, oy } = markGeom(shot), st = getComputedStyle(m);
+    m.style.left = `${dw * parseFloat(st.getPropertyValue("--x")) / 100}px`;
+    m.style.top = `${dh * parseFloat(st.getPropertyValue("--y")) / 100 - oy}px`;
+  };
+  const placeMarks = (scope = document) => scope.querySelectorAll(".shot .mk").forEach(placeMark);
   allSlides.forEach((slide) => {
     slide.querySelectorAll(".shot .mk").forEach((m, i) => {
       m.dataset.mark = `${slide.dataset.edk}@mk${i + 1}`;
@@ -2936,13 +2927,13 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
     e.preventDefault(); e.stopPropagation();
     m.setPointerCapture(e.pointerId);
     const r = shot.getBoundingClientRect(), k = r.width / shot.offsetWidth;
-    const { dw, dh } = markGeom(shot);
+    const { dw, dh, oy } = markGeom(shot);
     const r1 = (v) => Math.round(v * 10) / 10;
     let x = 0, y = 0, moved = false;
     const move = (ev) => {
-      // only the visible part of the screen: the crop hides the JPEG's bottom
+      // only the visible part of the screen: the crop hides the rest of the JPEG
       x = r1(Math.min(100, Math.max(0, (ev.clientX - r.left) / k / dw * 100)));
-      y = r1(Math.min(shot.offsetHeight / dh * 100, Math.max(0, (ev.clientY - r.top) / k / dh * 100)));
+      y = r1(Math.min((oy + shot.offsetHeight) / dh * 100, Math.max(oy / dh * 100, ((ev.clientY - r.top) / k + oy) / dh * 100)));
       setMark(m, x, y); moved = true;
     };
     const up = () => {
@@ -3049,14 +3040,16 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   };
   const slideNow = () => allSlides[(parseInt(location.hash.slice(1), 10) || 1) - 1];
   /* Per-slide dials: each slide keeps its own value, kept in the frames store
-     as `<slide>@slide`, and set on the slide itself as the CSS variable. A
-     slide without its own value uses the default. */
-  const PER = { saidGap: [50, "--said-gap"], screenY: [0, "--scr-y"], cardGap: [94, "--card-gap"], cardY: [41, "--card-y"], cardWidth: [335, "--card-w"], captionGap: [20, "--cap-gap"], statWord: [56, "--num-word"] };
+     as `<slide>@slide`, and set on the slide itself as the CSS variable, in
+     px unless the entry names its unit. A slide without its own value uses
+     the default. */
+  const PER = { saidGap: [50, "--said-gap"], screenY: [0, "--scr-y"], screenHeight: [445, "--scr-h"], screenPan: [0, "--scr-pan", "%"], cardGap: [94, "--card-gap"], cardY: [41, "--card-y"], cardWidth: [335, "--card-w"], captionGap: [20, "--cap-gap"], statWord: [56, "--num-word"] };
   const applySlide = (s) => {
     const f = frames[`${s.dataset.edk}@slide`] || {};
-    for (const [k, [, css]] of Object.entries(PER)) {
-      if (f[k] != null) s.style.setProperty(css, f[k] + "px"); else s.style.removeProperty(css);
+    for (const [k, [, css, unit = "px"]] of Object.entries(PER)) {
+      if (f[k] != null) s.style.setProperty(css, f[k] + unit); else s.style.removeProperty(css);
     }
+    placeMarks(s);
   };
   allSlides.forEach(applySlide);
   /* on every slide change the panel shows that slide's values */
@@ -3292,6 +3285,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
       }
     });
     allSlides.forEach(applyMedia);
+    placeMarks(); // a refit changes the frame's width, so the markers' place on it
   };
   let fitQueued = 0;
   const queueFit = () => { cancelAnimationFrame(fitQueued); fitQueued = requestAnimationFrame(fitSlides); };
