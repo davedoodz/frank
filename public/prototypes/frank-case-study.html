@@ -674,6 +674,14 @@ tr.hl td{background:var(--vert-pale)}
 .pics.cmp.solo{grid-template-columns:1fr}
 .pics.cmp.solo .pic>a{justify-content:center}
 .pics.cmp.solo figcaption{text-align:center}
+/* the tested picture with the other drawing-panel layouts tried beside it:
+   chips, table, side list and cards, compare menu */
+.pics.cmp.solo.lay-on{grid-template-columns:auto 399px;justify-content:end;column-gap:40px}
+/* lifted with the picture beside it, which is raised in its saved frame, so both share a top and a bottom */
+.pics .lay-alts{grid-column:2;grid-row:1;align-self:center;translate:0 -16px;display:flex;flex-direction:column;gap:12px}
+.lay-alts img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.lay-alts .lay-pair{display:grid;grid-template-columns:.643fr .732fr;gap:10px;align-items:start}
+.lay-alts .lay-sm{width:62%;align-self:center}
 /* before above after, each screenshot whole at its own 16:10 */
 /* one column the width of a 16:10 screenshot at the row height, centred
    between the text boxes and the right margin (the column gap is taken back) */
@@ -694,6 +702,8 @@ tr.hl td{background:var(--vert-pale)}
    wide enough that the three-column card rows never crop. */
 .live.fit{width:761px;height:785px}
 .live.fit iframe{width:1024px;height:1056px;transform:scale(.7432)}
+/* a live page beside a text column sits midway between that column and the right margin */
+.cols > .live.fit:last-child{justify-self:center}
 .dep{width:896px;height:560px;display:block}
 /* The deployed shot is the door to the running app: clicking the screen does
    what the link beside it does, with a quiet accent edge on hover. */
@@ -1654,9 +1664,18 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
         <div class="won"><dt class="k"><svg class="sti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Decision</dt><dd>A thin strip of thumbnails. An eye turns a drawing on; the plan marks the clashes in red.</dd></div>
       </dl>
     </div>
-    <div class="pics cmp solo">
+    <div class="pics cmp solo lay-on">
       <figure class="pic"><a href="https://cafitte-prototype2.vercel.app/prototypes/wireframe-c3.html" target="_blank" rel="noopener"><img src="assets/frank/cmp/p2-layers.jpg" alt="Prototype 2: Drawings as tiles, each with an opacity slider"></a>
         <figcaption><span class="ba">Before</span><a href="https://cafitte-prototype2.vercel.app/prototypes/wireframe-c3.html" target="_blank" rel="noopener">Prototype 2</a> — Drawings as tiles, each with an opacity slider</figcaption></figure>
+      <div class="lay-alts" aria-label="Other ways the drawings panel was tried">
+        <img src="assets/frank/lay-chips.jpg" alt="Drawings as chips in the plan header: Plan d'étage, Arpenteur, Paysage with a dot for a newer version">
+        <img src="assets/frank/lay-table.jpg" alt="Drawings as a table: version, state, opacity slider, solo, import and history per drawing">
+        <div class="lay-pair">
+          <img src="assets/frank/lay-sidebar.jpg" alt="Drawings as a side list: eye, version, state and opacity slider per drawing">
+          <img src="assets/frank/lay-cards.jpg" alt="Drawings as cards with a thumbnail, eye, version, opacity, solo, import and history">
+        </div>
+        <img class="lay-sm" src="assets/frank/lay-compare.jpg" alt="A compare menu: tick the drawings to lay side by side">
+      </div>
     </div>
   </div>
 </div>
