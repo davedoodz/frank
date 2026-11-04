@@ -423,10 +423,7 @@ tr.hl td{background:var(--vert-pale)}
 .wk div.v::before{background:var(--vert);border-color:var(--vert)}
 .wk .d{font-family:var(--pixel);font-size:13px;letter-spacing:.09em;color:var(--ink-3);text-transform:uppercase}
 .wk h3{font-size:20px;margin:10px 0 8px}
-.wk p{font-size:16px;clear:left}
-/* each day's icon, left of its title */
-.wk .d{display:block}
-.wk .tli{float:left;width:20px;height:20px;margin:11px 8px 0 0;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wk p{font-size:16px}
 /* one photo per day, on its own row so every picture sits on the same line
    whatever the length of the text above it */
 .wkp{display:grid;grid-template-columns:repeat(8,1fr);margin-top:32px}
@@ -1036,14 +1033,14 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
     <img class="card" src="assets/frank/case-study-cover.webp" alt="The closing slide of this case study: Frank, the three prototypes and the Harvard / MIT portfolio" style="object-position:50% 65%">
   </div>
   <div class="wk tl8">
-    <div><span class="d">Fri 23</span><svg class="tli" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg><h3>Intro call</h3><p>The brief.</p></div>
-    <div><span class="d">Sat 24</span><svg class="tli" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><h3>Research</h3><p>Reading the office's drawings and workflow.</p></div>
-    <div class="v"><span class="d">Sun 25</span><svg class="tli" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></svg><h3>Prototype 1</h3><p>Built after a weekend of talks with the technicians and my father, who runs the firm.</p></div>
-    <div class="v"><span class="d">Mon 26</span><svg class="tli" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M7 11h10"/><path d="M7 15h6"/><path d="M7 7h8"/></svg><h3>Feedback 1</h3><p>Prototype 1 shown. Twenty asks from Guy and Benoît.</p></div>
-    <div><span class="d">Tue 27</span><svg class="tli" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></svg><h3>Prototype 2</h3><p>One coordination workspace.</p></div>
-    <div class="v"><span class="d">Wed 28</span><svg class="tli" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M7 11h10"/><path d="M7 15h6"/><path d="M7 7h8"/></svg><h3>Feedback 2</h3><p>Prototype 2 shown. Usability, not new features.</p></div>
-    <div><span class="d">Thu 29</span><svg class="tli" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></svg><h3>Prototype 3</h3><p>Adjustments from the second test.</p></div>
-    <div><span class="d">Fri 30</span><svg class="tli" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><h3>Final + case study</h3><p>Last adjustments, what I learned, this deck.</p></div>
+    <div><span class="d">Fri 23</span><h3>Intro call</h3><p>The brief.</p></div>
+    <div><span class="d">Sat 24</span><h3>Research</h3><p>Reading the office's drawings and workflow.</p></div>
+    <div class="v"><span class="d">Sun 25</span><h3>Prototype 1</h3><p>Built after a weekend of talks with the technicians and my father, who runs the firm.</p></div>
+    <div class="v"><span class="d">Mon 26</span><h3>Feedback 1</h3><p>Prototype 1 shown. Twenty asks from Guy and Benoît.</p></div>
+    <div><span class="d">Tue 27</span><h3>Prototype 2</h3><p>One coordination workspace.</p></div>
+    <div class="v"><span class="d">Wed 28</span><h3>Feedback 2</h3><p>Prototype 2 shown. Usability, not new features.</p></div>
+    <div><span class="d">Thu 29</span><h3>Prototype 3</h3><p>Adjustments from the second test.</p></div>
+    <div><span class="d">Fri 30</span><h3>Final + case study</h3><p>Last adjustments, what I learned, this deck.</p></div>
   </div>
   </div>
   <p class="lede mt" style="font-size:21px">Green marks a day with the users. Each prototype answered the test before it.</p>
