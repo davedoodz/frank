@@ -309,9 +309,9 @@ body[data-dt="300 · huge"] .div h1{font-size:300px}
 .q blockquote{font-size:28px;line-height:1.35;letter-spacing:-.015em;color:var(--ink);font-weight:500;text-wrap:pretty}
 .q cite{display:block;font-style:normal;margin-top:14px;font-size:16px;color:var(--ink-3)}
 /* a label above the quote: later in the markup so saved text edits keep their
-   numbers, drawn first, and outside the green bar */
-.q:has(> .qk){display:flex;flex-direction:column;padding-top:0}
-.q > .qk{order:-1;margin:0 0 0 -30px;padding:0 0 18px;background:#fff}
+   numbers, drawn first. This block has no green bar */
+.q:has(> .qk){display:flex;flex-direction:column;padding:0;border-left:0}
+.q > .qk{order:-1;margin:0;padding:0 0 18px}
 /* the three core notes from a test: an icon, the theme, what was asked */
 .core{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:16px}
 .core li{display:grid;grid-template-columns:40px 1fr;column-gap:14px;align-items:start}
@@ -408,10 +408,7 @@ td .who{font-family:var(--pixel);font-size:12px;letter-spacing:.09em;color:var(-
 .rq b{font-family:var(--mono);font-weight:500;font-size:16px;color:var(--ink)}
 .fb3 .said{font-size:17px;line-height:1.4;color:var(--ink)}
 .fb3 .said .who{font-family:var(--pixel);font-size:12px;letter-spacing:.09em;color:var(--ink-3);margin-left:6px;white-space:nowrap}
-.fb3 .chg{font-size:16px;line-height:1.45;color:var(--ink-3);margin-top:6px;padding-left:22px;position:relative}
-.fb3 .chg::before{content:"";position:absolute;left:0;top:.28em;width:15px;height:15px;background:var(--vert-dark);
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat}
+.fb3 .chg{font-size:16px;line-height:1.45;color:var(--ink-3);margin-top:6px}
 /* Lucide arrow-right wherever the deck reads « from → to » */
 .ar{width:.9em;height:.9em;vertical-align:-.08em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nums b .ar{width:.5em;height:.5em;vertical-align:.12em;stroke-width:2.4;color:var(--ink-3)}
@@ -749,6 +746,15 @@ a.dep:hover{box-shadow:0 0 0 2px var(--vert)}
 .full+.notes{height:108px;flex:none;align-items:start}
 .notes p{font-size:16.5px;position:relative;padding-left:40px}
 .notes b{display:block;margin-bottom:4px}
+/* the seven trade sheets under note 1: a square card each, its icon and its
+   name as on the rail. Last in the markup so saved text edits keep their
+   numbers. Placed absolutely under note 1's title, so the slide fit does not
+   count it and the screen keeps its size */
+.notes:has(> .trades){position:relative}
+.notes > .trades{position:absolute;left:40px;top:34px;display:grid;grid-template-columns:repeat(4,60px);gap:6px}
+.trades > div{height:60px;border-radius:10px;background:var(--fill-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 2px;min-width:0}
+.trades svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.trades span{font-size:10.5px;line-height:1.15;color:var(--ink);text-align:center}
 /* prototype 2 up close: one wide crop over three */
 .upc{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 36px;margin-top:30px}
 .upc figure{margin:0}
@@ -1486,8 +1492,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   <h2>They did not ask for more. They asked for the same, easier.</h2>
   <div class="rule"></div>
   <div class="cols c5-7" style="margin-top:56px">
-    <div class="q"><blockquote>Both technicians focused on usability and workflow details rather than new features.</blockquote><cite>Central finding, prototype 2 testing notes</cite>
-      <p style="margin-top:28px">So prototype 3 added little. It made what was there behave the way an architect expects.</p>
+    <div class="q"><blockquote>Both technicians focused on usability and workflow details rather than new features.</blockquote>
       <p class="k qk">Core finding</p>
       <p class="k" style="margin-top:40px">Core feedback</p>
       <ul class="core">
@@ -1656,6 +1661,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
     <p><span class="mn">1</span><b>Every sheet in one pile.</b>Architecture, surveyor, electrical, drainage, distribution and ventilation. Each one turns on with its eye.</p>
     <p><span class="mn">2</span><b>Drawn over each other.</b>The sheets that are on sit over the architecture at the same scale, so a pipe reads against its wall.</p>
     <p><span class="mn">3</span><b>Drag to reorder.</b>The pile reads top to bottom: drag a sheet up to bring it to the front. Its card names the file, its earlier versions and its opacity.</p>
+    <div class="trades" aria-label="The seven trade sheets"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></svg><span>Architecte</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg><span>Arpenteur</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z"/><path d="M7 16v6"/><path d="M13 19v3"/><path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5"/></svg><span>Paysage</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"/></svg><span>Électricité</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0"/></svg><span>Drainage</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg><span>Distribution</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618l1.45-5.412Z"/><path d="M12 12v.01"/></svg><span>Ventilation</span></div></div>
   </div>
 </div>
 </section>
