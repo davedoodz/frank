@@ -82,6 +82,12 @@ p b,.lede b{color:var(--ink);font-weight:600}
 
 /* images */
 .shot{border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+/* a heading kept for the slide's id and for screen readers, not drawn */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* two portrait photos side by side, the content box's full height */
+.duo{flex:1;min-height:0;display:flex;justify-content:center;gap:60px;padding-left:60px}
+.duo > .shot{height:100%;aspect-ratio:463/633;flex:none}
+.duo img{width:100%;height:100%;object-fit:cover;display:block}
 .shot img{width:100%;height:100%;object-fit:cover;object-position:top left}
 .cap{font-size:15px;color:var(--ink-3);margin-top:12px;line-height:1.45}
 a.shot{transition:box-shadow .18s}
@@ -1482,6 +1488,17 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   <p class="big">06</p>
   <h1>Feedback 2</h1>
   <p class="lede">Process, part 4. October 28: the second test, and the change each note became.</p>
+</div>
+</section>
+
+<!-- ============================================================ feedback 2: the test, two photos -->
+<section class="s" data-sec="Process — Feedback 2">
+<div class="b">
+  <h2 class="vh">Testing prototype 2 at the office table.</h2>
+  <div class="duo">
+    <div class="shot"><img src="assets/frank/feedback2-test-a.jpg" alt="A technician and I at the office table, prototype 2 open on the laptop" style="object-position:42.5% 50%"></div>
+    <div class="shot"><img src="assets/frank/feedback2-test-b.jpg" alt="A technician explaining a detail across the office table, the laptop open between us" style="object-position:0% 50%"></div>
+  </div>
 </div>
 </section>
 
