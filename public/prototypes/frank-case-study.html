@@ -399,6 +399,8 @@ td .who{font-family:var(--pixel);font-size:12px;letter-spacing:.09em;color:var(-
    stretched, cropped screen. DialKit « screenHeight » sets this slide's
    frame height; the notes under it follow and the slide fit counts it. */
 .b:has(>.shot.full) .full{flex:none;height:var(--scr-h,445px);margin-top:auto}
+/* no notes under the screen: it sits in the middle of the space below the title */
+.b:has(>.shot.full) .full:not(:has(+.notes)){margin-bottom:auto}
 /* DialKit « screenY »: the screen and its notes move up (−) or down (+) together;
    the slide fit ignores the move, so nothing else on the slide shifts. A
    screen the fit has narrowed is centred on the slide: it moves right by half
@@ -489,6 +491,9 @@ tr.hl td{background:var(--vert-pale)}
 .st>.pics.cmp:not(.elev){grid-template-rows:minmax(0,max-content) auto}
 .st>.pics.cmp .pic>a{min-height:0}
 .st>.pics.cmp:not(.elev) .pic img{max-height:100%}
+/* quote only, the before/after pair centred under it across the full width */
+.st.cmp-below{grid-template-rows:auto auto auto auto minmax(0,1fr)}
+.st.cmp-below>.pics{grid-column:1/-1;grid-row:5;justify-self:center;width:min(100%,980px);margin-top:36px}
 .st .pnum{display:block}
 .st .pnum>span{display:block;font-family:var(--pixel);font-size:14px;font-weight:400;letter-spacing:.09em;line-height:inherit;text-transform:uppercase;color:var(--ink-3)}
 .st .pnum .k{font-weight:400}
@@ -780,10 +785,10 @@ a.dep:hover{box-shadow:0 0 0 2px var(--vert)}
 /* DialKit « screenPan »: 0 % shows the top of the screenshot, 100 % its bottom */
 .full img{width:100%;height:100%;object-fit:cover;object-position:0 var(--scr-pan,0%)}
 .notes{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:26px}
-/* four crops of one screen side by side, each at its own height: the plan,
-   the model, a pinned comment over the comments pane, the units table */
+/* four crops of one screen side by side, each at its own height: the units
+   table, the plan, the model, a pinned comment over the comments pane */
 /* column widths follow each crop's aspect ratio so the four end at one height */
-.lens4{display:grid;grid-template-columns:.695fr .624fr .545fr .617fr;gap:24px;margin:28px auto 0;width:100%;max-width:1290px;align-items:start}
+.lens4{display:grid;grid-template-columns:.617fr .695fr .624fr .545fr;gap:24px;margin:28px auto 0;width:100%;max-width:1290px;align-items:start}
 .lens4 .col{display:flex;flex-direction:column;gap:16px}
 .lens4 .shot img{width:100%;height:auto;display:block}
 /* under a full screenshot the notes keep one height, so the three points sit
@@ -1374,14 +1379,6 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   <h2>The plan and the model on one screen, with the gap between them named.</h2>
   <div class="rule"></div>
   <div class="shot full"><img src="assets/frank/p1-plateforme-b.jpg" alt="Prototype 1, direction B: the type floor plan beside the SketchUp massing, with unit 9 selected and its 240 mm window gap measured">
-    <span class="mk" style="--x:44.5%;--y:18.4%">1</span>
-    <span class="mk" style="--x:12%;--y:78.4%">2</span>
-    <span class="mk" style="--x:89.5%;--y:87%">3</span>
-  </div>
-  <div class="notes">
-    <p><span class="mn">1</span><b>Both drawings, or one.</b>Plan 2D, Volumétrie 3D, or the two side by side on the same unit.</p>
-    <p><span class="mn">2</span><b>A unit is a row or a gap.</b>Units with a measured area, and units carrying an « écart » between the two drawings.</p>
-    <p><span class="mn">3</span><b>The gap is a decision.</b>1 800 against 1 560 mm, since R03: correct the plan, correct the model, or keep it.</p>
   </div>
 </div>
 </section>
@@ -1518,13 +1515,13 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   <h2>The one workspace, up close.</h2>
   <div class="rule"></div>
   <div class="lens4">
+    <div class="shot"><img src="assets/frank/p2-col-table.jpg" alt="The units table of level 5 with unit 501 selected, net, circulation and gross areas below"></div>
     <div class="shot"><img src="assets/frank/p2-col-plan.jpg" alt="Prototype 2, the 2D plan of level 5: unit 501 tagged, the architecture sheet's card open, the engineers' drawings as layer tiles"></div>
     <div class="shot"><img src="assets/frank/p2-col-model.jpg" alt="Prototype 2, the SketchUp model: unit 501 labelled on the building, its windows in green"></div>
     <div class="col">
       <div class="shot"><img src="assets/frank/p2-col-pin.jpg" alt="A comment pinned on the plan: « Le dégagement devant la port… »"></div>
       <div class="shot"><img src="assets/frank/p2-col-comments.jpg" alt="The comments pane: three notes on level 5, each tied to the unit plan"></div>
     </div>
-    <div class="shot"><img src="assets/frank/p2-col-table.jpg" alt="The units table of level 5 with unit 501 selected, net, circulation and gross areas below"></div>
   </div>
 </div>
 </section>
@@ -1713,14 +1710,8 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   <h2>Every engineering sheet, laid over the architecture.</h2>
   <div class="rule"></div>
   <div class="shot full"><img src="assets/frank/p3-calques.jpg" alt="Prototype 3, level 5 plan: architecture, surveyor, drainage, electrical and distribution sheets shown together, the Arpenteur thumbnail being dragged up the layer pile, its file card open">
-    <span class="mk" style="--x:75%;--y:40%">1</span>
-    <span class="mk" style="--x:40%;--y:50%">2</span>
-    <span class="mk" style="--x:59.5%;--y:84%">3</span>
   </div>
   <div class="notes">
-    <p><span class="mn">1</span><b>Every sheet in one pile.</b>Architecture, surveyor, electrical, drainage, distribution and ventilation. Each one turns on with its eye.</p>
-    <p><span class="mn">2</span><b>Drawn over each other.</b>The sheets that are on sit over the architecture at the same scale, so a pipe reads against its wall.</p>
-    <p><span class="mn">3</span><b>Drag to reorder.</b>The pile reads top to bottom: drag a sheet up to bring it to the front. Its card names the file, its earlier versions and its opacity.</p>
     <div class="eyes" aria-label="The eye on each drawing, as in prototype 3"><figure class="default"><div class="crop"><div class="ltile"><span class="pic" style="background-image:url(assets/thumbs/engineering/electrical-5.webp)"></span><span class="lbadge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg></span></div></div><figcaption class="k">Default</figcaption></figure><figure class="hovered"><div class="crop"><div class="ltile"><span class="pic" style="background-image:url(assets/thumbs/engineering/electrical-5.webp)"></span><span class="lbadge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg></span></div></div><figcaption class="k">Hovered</figcaption></figure><figure class="clicked"><div class="crop"><div class="ltile"><span class="pic" style="background-image:url(assets/thumbs/engineering/electrical-5.webp)"></span><span class="lbadge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span></div></div><figcaption class="k">Clicked</figcaption></figure></div>
   </div>
 </div>
@@ -1734,14 +1725,6 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   <h2>The area table, the plan, the model and the comments, all on one unit.</h2>
   <div class="rule"></div>
   <div class="shot full"><img src="assets/frank/p3-niveau.jpg" alt="Prototype 3 floor screen: the level 5 plan with each unit filled by type, 3½ red, 4½ blue, 5½ green, beside the unit table, the model and the comments">
-    <span class="mk" style="--x:17.5%;--y:44%">1</span>
-    <span class="mk" style="--x:29%;--y:70%">2</span>
-    <span class="mk" style="--x:90%;--y:45%">3</span>
-  </div>
-  <div class="notes">
-    <p><span class="mn">1</span><b>Counted, not typed.</b>Net area, type and share per unit, with the floor's mix and totals. Red marks a unit with an open conflict.</p>
-    <p><span class="mn">2</span><b>The mix, on the plan.</b>Each unit is filled by type: 3½ red, 4½ blue, 5½ green. Pick 501 anywhere and the other views follow.</p>
-    <p><span class="mn">3</span><b>Comments pinned to the drawing.</b>Internal or shared, each tied to a unit and a sheet.</p>
   </div>
 </div>
 </section>
@@ -1754,14 +1737,6 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   <h2>Every floor at once: the unit mix the developer prices from.</h2>
   <div class="rule"></div>
   <div class="shot full"><img src="assets/frank/p3-batiment.jpg" alt="Prototype 3 whole-building view: unit types per floor beside the full building model">
-    <span class="mk" style="--x:24%;--y:45%">1</span>
-    <span class="mk" style="--x:11.5%;--y:21%">2</span>
-    <span class="mk" style="--x:55%;--y:50%">3</span>
-  </div>
-  <div class="notes">
-    <p><span class="mn">1</span><b>Counted per floor.</b>3½, 4½ and 5½ units on each level, with totals: 34, 43 and 27, for 104 units.</p>
-    <p><span class="mn">2</span><b>Four tables, one pane.</b>Unit types, areas, openings and materials, each read from the plans.</p>
-    <p><span class="mn">3</span><b>The whole model beside it.</b>The building in 3D, with every floor’s conflicts counted in the header.</p>
   </div>
 </div>
 </section>
@@ -1774,14 +1749,6 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   <h2>The model turns to the façade being checked.</h2>
   <div class="rule"></div>
   <div class="shot full"><img src="assets/frank/p3-elevation.jpg" alt="Prototype 3, whole building: the south elevation coloured by material, beside the Matériaux table with each material's area per façade">
-    <span class="mk" style="--x:44.8%;--y:21.4%">1</span>
-    <span class="mk" style="--x:14.6%;--y:25%">2</span>
-    <span class="mk" style="--x:69.6%;--y:16.6%">3</span>
-  </div>
-  <div class="notes">
-    <p><span class="mn">1</span><b>One façade, square-on.</b>3D, Nord, Est, Sud, Ouest: one click each. Each material keeps its colour.</p>
-    <p><span class="mn">2</span><b>Counted per façade.</b>The Matériaux table gives each material's area on each side. The open side is lit.</p>
-    <p><span class="mn">3</span><b>Handed to SketchUp.</b>« Ouvrir dans SketchUp » passes the view to the host program, simulated in this prototype.</p>
   </div>
 </div>
 </section>
@@ -1794,14 +1761,6 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   <h2>One click from a conflict to the two drawings that cause it.</h2>
   <div class="rule"></div>
   <div class="shot full"><img src="assets/frank/p3-conflits.jpg" alt="Prototype 3 conflicts: conflict C-05-21 selected in red, its note open on the plan over unit 505 with the drainage sheet laid over the architecture, the 3D model folded away">
-    <span class="mk" style="--x:80%;--y:47%">1</span>
-    <span class="mk" style="--x:52%;--y:64%">2</span>
-    <span class="mk" style="--x:72%;--y:52%">3</span>
-  </div>
-  <div class="notes">
-    <p><span class="mn">1</span><b>Every problem in one list.</b>Unit conflicts, engineering overlaps and material mismatches, counted on the title, the panes and the façades.</p>
-    <p><span class="mn">2</span><b>Opens the evidence.</b>A conflict turns on exactly the two drawings involved and zooms to the unit.</p>
-    <p><span class="mn">3</span><b>43 engineering sheets</b>registered on the architecture: electrical, drainage, plumbing, ventilation.</p>
   </div>
 </div>
 </section>
@@ -1814,14 +1773,6 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   <h2>The code study as a living list, read in the office's words.</h2>
   <div class="rule"></div>
   <div class="shot full"><img src="assets/frank/p3-codes.jpg" alt="Prototype 3 codes">
-    <span class="mk" style="--x:50%;--y:22%">1</span>
-    <span class="mk" style="--x:17.8%;--y:35.3%">2</span>
-    <span class="mk" style="--x:85%;--y:16%">3</span>
-  </div>
-  <div class="notes">
-    <p><span class="mn">1</span><b>Article, quote, what is missing.</b>Each card names the input still needed to conclude.</p>
-    <p><span class="mn">2</span><b>The official text, at the article.</b>Links open the provision itself, at its page in the Québec PDF.</p>
-    <p><span class="mn">3</span><b>The people involved.</b>Comments per article, and the borough, the RBQ and the planner one click from an email.</p>
   </div>
 </div>
 </section>
@@ -1834,14 +1785,6 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   <h2>Deadlines that lead back to the project.</h2>
   <div class="rule"></div>
   <div class="shot full"><img src="assets/frank/p3-echeancier.jpg" alt="Prototype 3 schedule">
-    <span class="mk" style="--x:95.8%;--y:23.4%">1</span>
-    <span class="mk" style="--x:55%;--y:40.3%">2</span>
-    <span class="mk" style="--x:43%;--y:39%">3</span>
-  </div>
-  <div class="notes">
-    <p><span class="mn">1</span><b>Assigned to the studio's four people.</b>Outside parties are followed by the person who holds the task.</p>
-    <p><span class="mn">2</span><b>Each task points at its article.</b>Guard height, corridor width, construction type.</p>
-    <p><span class="mn">3</span><b>Quiet by default.</b>Pale green for today, red only for what is late.</p>
   </div>
 </div>
 </section>
@@ -1875,16 +1818,13 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
 <section class="s" data-sec="Process — Prototype 3">
 <div class="b">
   <svg class="ic tag" viewBox="0 0 24 24" role="img" aria-label="Totals"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M16 14v4"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
-  <div class="st">
+  <div class="st cmp-below">
     <div class="st-t">
       <div class="pnum"><b>07</b><span><span class="k">The work around the drawing</span>Quantities</span></div>
       <h2>Quantities lived on another screen, and every unit was listed twice.</h2>
       <div class="rule"></div>
       <dl>
         <div class="said"><dt class="k">They said</dt><dd><q>Show the 3½ / 4½ / 5½ mix and the total net area. Quantities per façade beat totals.</q><cite>Benoît — test of prototype 2, Oct 28</cite></dd></div>
-        <div class="pb"><dt class="k"><svg class="sti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>Problem</dt><dd>Quantities sat on a separate overview screen. On a floor, the pane listed the fifteen units twice: once for areas, once for openings.</dd></div>
-        <div class="rz"><dt class="k"><svg class="sti" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Realization</dt><dd>The list of units already is the table of quantities. Six ways to write each unit once showed a switch was enough.</dd></div>
-        <div class="won"><dt class="k"><svg class="sti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Decision</dt><dd>The unit list is the area table: net ft², m², share, then net, circulation and gross, with the mix bar above and a Superficies / Ouvertures switch. Materials get a table per façade.</dd></div>
       </dl>
     </div>
     <div class="pics cmp" style="grid-template-columns:1fr 1.65fr">
