@@ -685,6 +685,8 @@ tr.hl td{background:var(--vert-pale)}
    what the link beside it does, with a quiet accent edge on hover. */
 a.dep{transition:box-shadow .16s ease}
 a.dep:hover{box-shadow:0 0 0 2px var(--vert)}
+/* a panoramic crop: the width sets the height, narrow enough that the slide keeps fit 1 */
+.chap-o.solo .shot.pano{flex:none;width:92%;height:auto;aspect-ratio:3200/1088}
 .chap-side>p:first-child{font-size:17px}
 /* The problems a prototype raised: one flat list with an icon per problem.
    The group eyebrows are gone — the icon carries the kind, the number carries
@@ -1687,7 +1689,7 @@ body.framing .deck .b img,body.framing .deck .b video{cursor:pointer}
   <h2>Frank: every note from the second test, answered on the same screen.</h2>
   <div class="rule"></div>
   <div class="chap-o solo">
-    <a class="shot dep" href="https://hey-its-frank.vercel.app/" target="_blank" rel="noopener" title="Open Frank — hey-its-frank.vercel.app"><img src="assets/frank/dep-p3-frank.jpg" alt="Frank as deployed: floor 5 with units, plan, layers, the 3D model and comments"></a>
+    <a class="shot dep pano" href="https://hey-its-frank.vercel.app/" target="_blank" rel="noopener" title="Open Frank — hey-its-frank.vercel.app"><img src="assets/frank/p3-calques.jpg" alt="Frank, level 5: the units table, the plan with every engineering sheet laid over the architecture, the layer pile and the comments"></a>
     <div class="chap-side">
       <p>Frank keeps C’s single floor and fixes how it is used day to day: quantities where the units are, a schedule across projects, comments that know who can read them, and panes that never crop a number.</p>
       <p class="k" style="margin-top:28px">Problems it raised</p>
