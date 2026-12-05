@@ -1022,6 +1022,12 @@ body.elev .mtools{display:none}
 .frame[data-chrome="black"] .me{color:#fff}
 .frame[data-chrome="black"] .me:hover{background:rgba(255,255,255,.1)}
 .frame[data-chrome="black"] .me i{background:rgba(255,255,255,.16);color:#fff}
+/* The way out to the case study: the studio's green, beside the person, in a new tab. */
+.casepill{display:flex;align-items:center;align-self:center;gap:5px;flex:0 0 auto;margin-right:10px;padding:5px 10px 5px 12px;
+  border-radius:999px;background:#c3e05a;color:#141416;font-size:12.5px;font-weight:500;text-decoration:none;
+  transition:background .15s}
+.casepill:hover{background:#d2ec6c}
+.casepill .lu{width:14px;height:14px}
 .frame[data-shell="inset"] .work{background:var(--card);border:1px solid var(--line-2);border-radius:12px;
   gap:0;padding:0;overflow:hidden;box-shadow:0 1px 2px rgba(17,17,18,.04),0 10px 26px rgba(17,17,18,.045)}
 .frame[data-shell="inset"] .pane{border:0;border-radius:0;background:none}
@@ -2347,7 +2353,9 @@ function sprite() {
     /* folding a pane from its header, and opening it from its strip */
     "panel-left-close", "panel-left-open", "panel-right-close", "panel-right-open",
     /* a façade table's head: open its elevation */
-    "scan"];
+    "scan",
+    /* the header's way out to the case study, in a new tab */
+    "arrow-up-right"];
   const defs = names.map((n) => {
     const node = lucide.icons[toPascal(n)];
     if (!node) return "";
@@ -4497,6 +4505,8 @@ function tabsHTML() {
      screen being read is lit in it — the index, the schedule — and on a
      project screen neither is, because the project's own row is below. */
   const me = `<span class="me" title="${ME.name}"><i>${ME.ini}</i><span class="hi">${ME.name}</span></span>`;
+  const casePill = `<a class="casepill" href="/prototypes/frank-case-study.html" target="_blank" rel="noopener"
+      title="L'étude de cas de Frank, dans un nouvel onglet">Open case study${icon("arrow-up-right")}</a>`;
   /* The project's tab stays on the studio's line on every page. On the
      index and the schedule no project is open, so it is a tab behind the
      page rather than the top of a sheet: a click on it goes back to the
@@ -4511,7 +4521,7 @@ function tabsHTML() {
        style="flex:0 0 auto;margin-left:10px;margin-bottom:9px">${icon("share-2")}<span class="hi">Partager</span></span>`;
   const one = `<div class="tabs one ${studio ? "studio" : ""} rg ${solo("nav")}" data-rg="atelier" data-fi="${fiOf("nav")}"
        data-labels-mode="${V.nav.labels}">
-      ${back}${ech}${projTab}<span class="sp"></span>${me}
+      ${back}${ech}${projTab}<span class="sp"></span>${casePill}${me}
     </div>`;
   if (studio) return one;
   if (!views.length && mode !== "Two rows, no rail") {
