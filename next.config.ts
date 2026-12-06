@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/", destination: "/prototypes/prototype%203.html", permanent: false },
       { source: "/prototypes", destination: "/prototypes/index.html", permanent: false },
+      // The case study is published on its own project; the copy that was here went stale.
+      { source: "/prototypes/frank-case-study.html", destination: "https://frank-case-study.vercel.app/", permanent: false },
     ];
   },
   // Drawings, images, the model and vendored libraries are revalidated on
